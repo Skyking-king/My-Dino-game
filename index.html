@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>CYBER REX 3D // Coins & Character Shop</title>
+  <title>CYBER REX 3D</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
     body {
@@ -16,7 +16,6 @@
       justify-content: center;
       min-height: 100vh;
       overflow-x: hidden;
-      transition: background 0.5s ease;
     }
     #loading-screen {
       position: fixed;
@@ -36,10 +35,9 @@
       color: #00f3ff;
       text-shadow: 0 0 20px #00f3ff, 0 0 40px #ff007f;
       margin-bottom: 20px;
-      text-transform: uppercase;
     }
     .bar-container {
-      width: 320px;
+      width: 300px;
       height: 16px;
       border: 2px solid #00f3ff;
       border-radius: 10px;
@@ -53,25 +51,20 @@
       border-radius: 6px;
       transition: width 0.15s;
     }
-    #loading-tip {
-      margin-top: 15px;
-      color: #a8b2d1;
-      font-size: 0.95rem;
-    }
+    #loading-tip { margin-top: 15px; color: #a8b2d1; font-size: 0.95rem; }
     h1.game-title {
       font-size: 2.3rem;
       font-weight: 900;
       letter-spacing: 5px;
       margin: 10px 0 6px 0;
       color: #00f3ff;
-      text-shadow: 0 0 15px #00f3ff, 0 0 30px rgba(0, 243, 255, 0.4);
+      text-shadow: 0 0 15px #00f3ff;
     }
     #hud {
       display: flex;
       gap: 28px;
       font-size: 1.1rem;
       font-weight: 800;
-      letter-spacing: 1px;
       margin-bottom: 10px;
     }
     .coin-hud { color: #ffd700; text-shadow: 0 0 10px rgba(255, 215, 0, 0.6); }
@@ -94,11 +87,7 @@
       gap: 12px;
       backdrop-filter: blur(4px);
     }
-    #overlay h2 {
-      font-size: 2rem;
-      color: #ff007f;
-      text-shadow: 0 0 15px #ff007f;
-    }
+    #overlay h2 { font-size: 2rem; color: #ff007f; text-shadow: 0 0 15px #ff007f; }
     button.play-btn {
       padding: 12px 38px;
       font-size: 1.2rem;
@@ -110,9 +99,7 @@
       border-radius: 50px;
       cursor: pointer;
       box-shadow: 0 0 20px #00f3ff;
-      transition: transform 0.15s;
     }
-    button.play-btn:hover { transform: scale(1.08); }
     .bottom-bars {
       display: flex;
       flex-direction: column;
@@ -133,7 +120,7 @@
       justify-content: center;
     }
     .shop-panel { border-color: rgba(255, 215, 0, 0.45); }
-    .shop-title { color: #ffd700; font-weight: 900; letter-spacing: 1px; }
+    .shop-title { color: #ffd700; font-weight: 900; }
     .char-card {
       background: #140d2b;
       border: 2px solid #334155;
@@ -143,18 +130,10 @@
       font-weight: 700;
       font-size: 0.9rem;
       color: #fff;
-      transition: 0.15s;
     }
-    .char-card:hover { transform: translateY(-2px); }
     .char-card.active { border-color: #00f3ff; box-shadow: 0 0 12px rgba(0, 243, 255, 0.6); }
     .char-card.locked { border-color: #ffd700; color: #ffd700; }
-    .mod-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.92rem;
-      font-weight: 700;
-    }
+    .mod-group { display: flex; align-items: center; gap: 8px; font-size: 0.92rem; font-weight: 700; }
     select, input[type="range"] {
       background: #140d2b;
       color: #00f3ff;
@@ -163,13 +142,6 @@
       padding: 5px 9px;
       font-weight: bold;
       cursor: pointer;
-      outline: none;
-    }
-    input[type="checkbox"] {
-      width: 17px;
-      height: 17px;
-      accent-color: #ff007f;
-      cursor: pointer;
     }
   </style>
 </head>
@@ -177,9 +149,7 @@
 
   <div id="loading-screen">
     <div id="loading-title">CYBER REX 3D</div>
-    <div class="bar-container">
-      <div id="loading-bar"></div>
-    </div>
+    <div class="bar-container"><div id="loading-bar"></div></div>
     <div id="loading-tip">COLLECT COINS TO UNLOCK NEW CHARACTERS!</div>
   </div>
 
@@ -196,15 +166,15 @@
     <canvas id="game" width="880" height="340"></canvas>
     <div id="overlay">
       <h2 id="overlay-title">READY TO DASH?</h2>
-      <p style="color:#cbd5e1;"><strong>SPACE</strong> or <strong>CLICK</strong> to Jump (2D Precision + 3D World)</p>
+      <p style="color:#cbd5e1;"><strong>SPACE</strong> or <strong>CLICK</strong> to Jump (Double Jump Enabled!)</p>
       <button class="play-btn" onclick="startGame()">PLAY</button>
     </div>
   </div>
 
   <div class="bottom-bars">
-    <div class="shop-panel" id="shop-panel">
+    <div class="shop-panel">
       <span class="shop-title">CHARACTER SHOP:</span>
-      <button class="char-card active" id="btn-cyber" onclick="selectOrBuy('cyber', 0); this.blur();">Cyber Rex (Owned)</button>
+      <button class="char-card active" id="btn-cyber" onclick="selectOrBuy('cyber', 0); this.blur();">Cyber Rex (Equipped)</button>
       <button class="char-card locked" id="btn-gold" onclick="selectOrBuy('gold', 15); this.blur();">Golden Rex (15 Coins)</button>
       <button class="char-card locked" id="btn-bot" onclick="selectOrBuy('bot', 35); this.blur();">Neon Bot (35 Coins)</button>
       <button class="char-card locked" id="btn-dragon" onclick="selectOrBuy('dragon', 60); this.blur();">Shadow Dragon (60 Coins)</button>
@@ -212,8 +182,8 @@
 
     <div class="mod-panel">
       <div class="mod-group">
-        <label for="map-select">3D MAP:</label>
-        <select id="map-select" onchange="changeMap(this.value); this.blur();">
+        <label>3D MAP:</label>
+        <select onchange="changeMap(this.value); this.blur();">
           <option value="cyber">Cyber City 3D</option>
           <option value="lava">Volcano Canyon 3D</option>
           <option value="sunset">Synthwave Desert 3D</option>
@@ -222,35 +192,32 @@
       </div>
 
       <div class="mod-group">
-        <label for="speed-slider">SPEED: <span id="speed-display">1.0x</span></label>
-        <input type="range" id="speed-slider" min="0.5" max="2.2" step="0.1" value="1.0" oninput="updateSpeed(this.value)" onchange="this.blur()">
+        <label>SPEED: <span id="speed-display">1.0x</span></label>
+        <input type="range" min="0.5" max="2.2" step="0.1" value="1.0" oninput="updateSpeed(this.value)" onchange="this.blur()">
       </div>
 
       <div class="mod-group">
-        <label style="cursor:pointer; display:flex; align-items:center; gap:6px; color:#ff007f;">
-          <input type="checkbox" id="noclip-box" onchange="noclip = this.checked; this.blur();">
-          NOCLIP
+        <label style="cursor:pointer; color:#ff007f;">
+          <input type="checkbox" onchange="noclip = this.checked; this.blur();"> NOCLIP
         </label>
       </div>
     </div>
   </div>
 
 <script>
-  // Loading screen animation
   let loadProgress = 0;
-  const loadInterval = setInterval(() => {
+  const loadTimer = setInterval(function() {
     loadProgress += 25;
+    const bar = document.getElementById('loading-bar');
+    if (bar) bar.style.width = Math.min(loadProgress, 100) + '%';
     if (loadProgress >= 100) {
-      loadProgress = 100;
-      clearInterval(loadInterval);
-      setTimeout(() => {
+      clearInterval(loadTimer);
+      setTimeout(function() {
         const scr = document.getElementById('loading-screen');
-        if (scr) { scr.style.opacity = '0'; setTimeout(() => scr.remove(), 400); }
+        if (scr) { scr.style.opacity = '0'; setTimeout(function() { scr.remove(); }, 400); }
       }, 200);
     }
-    const bar = document.getElementById('loading-bar');
-    if (bar) bar.style.width = loadProgress + '%';
-  }, 140);
+  }, 150);
 
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
@@ -262,34 +229,10 @@
   const jumpsEl = document.getElementById('jumps');
 
   const maps = {
-    cyber: {
-      body: '#070412', skyTop: '#09051d', skyBot: '#1c1045',
-      farColor: '#130b33', midColor: '#1e114d',
-      floorTop: '#160d38', floorSide: '#0c0621', grid: '#00f3ff',
-      obMain: '#ff007f', obSide: '#99004d', obTop: '#ff66b2',
-      gravity: 0.68
-    },
-    lava: {
-      body: '#170402', skyTop: '#1f0603', skyBot: '#591408',
-      farColor: '#360b05', midColor: '#4d1007',
-      floorTop: '#3b0c05', floorSide: '#1c0401', grid: '#ff6a00',
-      obMain: '#ff2a00', obSide: '#8a1700', obTop: '#ff884d',
-      gravity: 0.68
-    },
-    sunset: {
-      body: '#16071c', skyTop: '#1a0826', skyBot: '#7a1c59',
-      farColor: '#3b1042', midColor: '#541657',
-      floorTop: '#2b0b36', floorSide: '#14041a', grid: '#ff00aa',
-      obMain: '#ffaa00', obSide: '#996600', obTop: '#ffdd77',
-      gravity: 0.68
-    },
-    space: {
-      body: '#030510', skyTop: '#02030a', skyBot: '#0f173d',
-      farColor: '#090e26', midColor: '#121b47',
-      floorTop: '#0e1538', floorSide: '#06091c', grid: '#b700ff',
-      obMain: '#b700ff', obSide: '#62008a', obTop: '#df80ff',
-      gravity: 0.36
-    }
+    cyber:  { body: '#070412', skyTop: '#09051d', skyBot: '#1c1045', farColor: '#130b33', midColor: '#1e114d', floorTop: '#160d38', floorSide: '#0c0621', grid: '#00f3ff', obMain: '#ff007f', obSide: '#99004d', obTop: '#ff66b2', gravity: 0.68 },
+    lava:   { body: '#170402', skyTop: '#1f0603', skyBot: '#591408', farColor: '#360b05', midColor: '#4d1007', floorTop: '#3b0c05', floorSide: '#1c0401', grid: '#ff6a00', obMain: '#ff2a00', obSide: '#8a1700', obTop: '#ff884d', gravity: 0.68 },
+    sunset: { body: '#16071c', skyTop: '#1a0826', skyBot: '#7a1c59', farColor: '#3b1042', midColor: '#541657', floorTop: '#2b0b36', floorSide: '#14041a', grid: '#ff00aa', obMain: '#ffaa00', obSide: '#996600', obTop: '#ffdd77', gravity: 0.68 },
+    space:  { body: '#030510', skyTop: '#02030a', skyBot: '#0f173d', farColor: '#090e26', midColor: '#121b47', floorTop: '#0e1538', floorSide: '#06091c', grid: '#b700ff', obMain: '#b700ff', obSide: '#62008a', obTop: '#df80ff', gravity: 0.36 }
   };
 
   let curMap = maps.cyber;
@@ -299,7 +242,7 @@
   let score = 0;
   let best = parseInt(localStorage.getItem('cyberRex3dBest')) || 0;
   let totalCoins = parseInt(localStorage.getItem('cyberRex3dCoins')) || 0;
-  let unlocked = JSON.parse(localStorage.getItem('cyberRex3dUnlocked')) || ['cyber'];
+  let unlocked = JSON.parse(localStorage.getItem('cyberRex3dUnlocked') || '["cyber"]');
   let activeChar = localStorage.getItem('cyberRex3dActive') || 'cyber';
 
   bestEl.textContent = best;
@@ -308,4 +251,24 @@
   const charStyles = {
     cyber:  { main: '#00f3ff', side: '#0088aa', eye: '#070412', name: 'Cyber Rex' },
     gold:   { main: '#ffd700', side: '#b38f00', eye: '#070412', name: 'Golden Rex' },
+    bot:    { main: '#39ff14', side: '#1f9908', eye: '#ff0055', name: 'Neon Bot' },
+    dragon: { main: '#ff007f', side: '#800040', eye: '#ffff00', name: 'Shadow Dragon' }
+  };
 
+  function updateShopUI() {
+    const prices = { cyber: 0, gold: 15, bot: 35, dragon: 60 };
+    Object.keys(prices).forEach(function(id) {
+      const btn = document.getElementById('btn-' + id);
+      if (!btn) return;
+      const isOwned = unlocked.indexOf(id) !== -1;
+      const isActive = activeChar === id;
+      btn.className = 'char-card' + (isActive ? ' active' : '') + (!isOwned ? ' locked' : '');
+      btn.textContent = isOwned
+        ? charStyles[id].name + (isActive ? ' (Equipped)' : ' (Owned)')
+        : charStyles[id].name + ' (' + prices[id] + ' Coins)';
+    });
+  }
+
+  function selectOrBuy(id, cost) {
+    if (unlocked.indexOf(id) !== -1) {
+      activeChar = id;
