@@ -205,6 +205,14 @@
   </div>
 
 <script>
+  function hideLoadingScreen() {
+    const scr = document.getElementById('loading-screen');
+    if (scr) {
+      scr.style.opacity = '0';
+      setTimeout(function() { if (scr.parentNode) scr.parentNode.removeChild(scr); }, 400);
+    }
+  }
+
   let loadProgress = 0;
   const loadTimer = setInterval(function() {
     loadProgress += 25;
@@ -212,12 +220,11 @@
     if (bar) bar.style.width = Math.min(loadProgress, 100) + '%';
     if (loadProgress >= 100) {
       clearInterval(loadTimer);
-      setTimeout(function() {
-        const scr = document.getElementById('loading-screen');
-        if (scr) { scr.style.opacity = '0'; setTimeout(function() { scr.remove(); }, 400); }
-      }, 200);
+      setTimeout(hideLoadingScreen, 250);
     }
   }, 150);
+
+  setTimeout(hideLoadingScreen, 1600);
 
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
@@ -269,6 +276,3 @@
     });
   }
 
-  function selectOrBuy(id, cost) {
-    if (unlocked.indexOf(id) !== -1) {
-      activeChar = id;
