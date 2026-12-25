@@ -41,4 +41,49 @@
 };
 </script>
     
-</html>
+</html> <div style="text-align: center; margin-top: 25px; font-family: monospace;">
+  <label for="map-select"><strong>Map:</strong></label>
+  <select id="map-select" onchange="changeMap(this.value); this.blur();">
+    <option value="desert">Classic Desert</option>
+    <option value="neon">Cyber Neon (GD Style)</option>
+    <option value="lava">Volcano / Lava World</option>
+    <option value="space">Deep Space (Low Gravity)</option>
+  </select>
+
+  <label style="margin-left: 15px; cursor: pointer;">
+    <input type="checkbox" id="noclip-toggle" onchange="toggleNoclip(this.checked); this.blur();">
+    <strong>Noclip (Invincible)</strong>
+  </label>
+</div>
+
+<script>
+  function changeMap(mapName) {
+    const canvas = document.querySelector('.runner-canvas');
+    const body = document.body;
+
+    body.style.backgroundColor = '#f7f7f7';
+    canvas.style.filter = 'none';
+    Runner.config.GRAVITY = 0.6;
+
+    if (mapName === 'neon') {
+      body.style.backgroundColor = '#0d0221';
+      canvas.style.filter = 'invert(1) hue-rotate(180deg) saturate(3)';
+    } else if (mapName === 'lava') {
+      body.style.backgroundColor = '#2b0909';
+      canvas.style.filter = 'sepia(1) hue-rotate(-50deg) saturate(4)';
+    } else if (mapName === 'space') {
+      body.style.backgroundColor = '#050814';
+      canvas.style.filter = 'invert(0.9) hue-rotate(210deg)';
+      Runner.config.GRAVITY = 0.28;
+    }
+  }
+
+  let originalGameOver = null;
+  function toggleNoclip(isOn) {
+    if (!originalGameOver) {
+      originalGameOver = Runner.prototype.gameOver;
+    }
+    Runner.prototype.gameOver = isOn ? function() {} : originalGameOver;
+  }
+</script>
+
