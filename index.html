@@ -9,7 +9,7 @@
     body {
       background: #070412;
       color: #ffffff;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-family: system-ui, -apple-system, sans-serif;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -17,7 +17,7 @@
       min-height: 100vh;
       overflow-x: hidden;
     }
-    #loading-screen {
+    #loader {
       position: fixed;
       inset: 0;
       background: #070412;
@@ -26,49 +26,49 @@
       align-items: center;
       justify-content: center;
       z-index: 9999;
-      transition: opacity 0.4s ease;
+      transition: opacity 0.35s ease;
     }
-    #loading-title {
-      font-size: 3.2rem;
+    #loader h2 {
+      font-size: 3rem;
       font-weight: 900;
       letter-spacing: 6px;
       color: #00f3ff;
       text-shadow: 0 0 20px #00f3ff, 0 0 40px #ff007f;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
-    .bar-container {
-      width: 300px;
-      height: 16px;
+    .bar-box {
+      width: 280px;
+      height: 14px;
       border: 2px solid #00f3ff;
-      border-radius: 10px;
+      border-radius: 99px;
       padding: 2px;
       box-shadow: 0 0 15px rgba(0, 243, 255, 0.5);
     }
-    #loading-bar {
-      width: 0%;
+    #bar-fill {
+      width: 10%;
       height: 100%;
       background: linear-gradient(90deg, #00f3ff, #ff007f);
-      border-radius: 6px;
-      transition: width 0.15s;
+      border-radius: 99px;
+      transition: width 0.2s ease;
     }
-    #loading-tip { margin-top: 15px; color: #a8b2d1; font-size: 0.95rem; }
-    h1.game-title {
+    #loader p { margin-top: 14px; color: #94a3b8; font-size: 0.9rem; letter-spacing: 1px; }
+    h1#title {
       font-size: 2.3rem;
       font-weight: 900;
       letter-spacing: 5px;
-      margin: 10px 0 6px 0;
+      margin: 8px 0;
       color: #00f3ff;
       text-shadow: 0 0 15px #00f3ff;
     }
     #hud {
       display: flex;
-      gap: 28px;
-      font-size: 1.1rem;
+      gap: 26px;
+      font-size: 1.05rem;
       font-weight: 800;
       margin-bottom: 10px;
     }
-    .coin-hud { color: #ffd700; text-shadow: 0 0 10px rgba(255, 215, 0, 0.6); }
-    #game-wrapper {
+    .gold { color: #ffd700; text-shadow: 0 0 10px rgba(255, 215, 0, 0.6); }
+    #wrap {
       position: relative;
       border: 3px solid #00f3ff;
       border-radius: 14px;
@@ -76,7 +76,7 @@
       overflow: hidden;
     }
     canvas { display: block; }
-    #overlay {
+    #menu {
       position: absolute;
       inset: 0;
       background: rgba(7, 4, 18, 0.8);
@@ -87,8 +87,8 @@
       gap: 12px;
       backdrop-filter: blur(4px);
     }
-    #overlay h2 { font-size: 2rem; color: #ff007f; text-shadow: 0 0 15px #ff007f; }
-    button.play-btn {
+    #menu h2 { font-size: 2rem; color: #ff007f; text-shadow: 0 0 15px #ff007f; }
+    .btn {
       padding: 12px 38px;
       font-size: 1.2rem;
       font-weight: 900;
@@ -100,46 +100,44 @@
       cursor: pointer;
       box-shadow: 0 0 20px #00f3ff;
     }
-    .bottom-bars {
+    .panels {
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      margin-top: 14px;
-      width: 880px;
+      gap: 10px;
+      margin-top: 12px;
+      width: 860px;
       max-width: 95vw;
     }
-    .mod-panel, .shop-panel {
+    .panel {
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid rgba(0, 243, 255, 0.35);
       border-radius: 12px;
-      padding: 12px 20px;
+      padding: 10px 18px;
       display: flex;
       flex-wrap: wrap;
-      gap: 18px;
+      gap: 14px;
       align-items: center;
       justify-content: center;
     }
-    .shop-panel { border-color: rgba(255, 215, 0, 0.45); }
-    .shop-title { color: #ffd700; font-weight: 900; }
-    .char-card {
+    .shop { border-color: rgba(255, 215, 0, 0.45); }
+    .skin-btn {
       background: #140d2b;
       border: 2px solid #334155;
       border-radius: 8px;
-      padding: 6px 14px;
+      padding: 6px 12px;
       cursor: pointer;
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: #fff;
     }
-    .char-card.active { border-color: #00f3ff; box-shadow: 0 0 12px rgba(0, 243, 255, 0.6); }
-    .char-card.locked { border-color: #ffd700; color: #ffd700; }
-    .mod-group { display: flex; align-items: center; gap: 8px; font-size: 0.92rem; font-weight: 700; }
+    .skin-btn.active { border-color: #00f3ff; box-shadow: 0 0 10px rgba(0, 243, 255, 0.6); }
+    .skin-btn.locked { border-color: #ffd700; color: #ffd700; }
     select, input[type="range"] {
       background: #140d2b;
       color: #00f3ff;
       border: 1px solid #00f3ff;
       border-radius: 6px;
-      padding: 5px 9px;
+      padding: 5px 8px;
       font-weight: bold;
       cursor: pointer;
     }
@@ -147,132 +145,151 @@
 </head>
 <body>
 
-  <div id="loading-screen">
-    <div id="loading-title">CYBER REX 3D</div>
-    <div class="bar-container"><div id="loading-bar"></div></div>
-    <div id="loading-tip">COLLECT COINS TO UNLOCK NEW CHARACTERS!</div>
+  <div id="loader">
+    <h2>CYBER REX 3D</h2>
+    <div class="bar-box"><div id="bar-fill"></div></div>
+    <p>LOADING 3D WORLD &amp; SHOP...</p>
   </div>
 
-  <h1 class="game-title" id="title-text">CYBER REX 3D</h1>
+  <h1 id="title">CYBER REX 3D</h1>
 
   <div id="hud">
     <div>SCORE: <span id="score">0</span></div>
     <div>BEST: <span id="best">0</span></div>
-    <div class="coin-hud">COINS: <span id="coins">0</span></div>
+    <div class="gold">COINS: <span id="coins">0</span></div>
     <div>JUMPS: <span id="jumps">2</span>/2</div>
   </div>
 
-  <div id="game-wrapper">
-    <canvas id="game" width="880" height="340"></canvas>
-    <div id="overlay">
-      <h2 id="overlay-title">READY TO DASH?</h2>
+  <div id="wrap">
+    <canvas id="c" width="860" height="330"></canvas>
+    <div id="menu">
+      <h2 id="msg">READY TO DASH?</h2>
       <p style="color:#cbd5e1;"><strong>SPACE</strong> or <strong>CLICK</strong> to Jump (Double Jump Enabled!)</p>
-      <button class="play-btn" onclick="startGame()">PLAY</button>
+      <button class="btn" onclick="start()">PLAY</button>
     </div>
   </div>
 
-  <div class="bottom-bars">
-    <div class="shop-panel">
-      <span class="shop-title">CHARACTER SHOP:</span>
-      <button class="char-card active" id="btn-cyber" onclick="selectOrBuy('cyber', 0); this.blur();">Cyber Rex (Equipped)</button>
-      <button class="char-card locked" id="btn-gold" onclick="selectOrBuy('gold', 15); this.blur();">Golden Rex (15 Coins)</button>
-      <button class="char-card locked" id="btn-bot" onclick="selectOrBuy('bot', 35); this.blur();">Neon Bot (35 Coins)</button>
-      <button class="char-card locked" id="btn-dragon" onclick="selectOrBuy('dragon', 60); this.blur();">Shadow Dragon (60 Coins)</button>
+  <div class="panels">
+    <div class="panel shop">
+      <strong class="gold">SHOP:</strong>
+      <button class="skin-btn active" id="s-cyber" onclick="pickSkin('cyber', 0); this.blur();">Cyber Rex (Equipped)</button>
+      <button class="skin-btn locked" id="s-gold" onclick="pickSkin('gold', 15); this.blur();">Golden Rex (15 Coins)</button>
+      <button class="skin-btn locked" id="s-bot" onclick="pickSkin('bot', 35); this.blur();">Neon Bot (35 Coins)</button>
+      <button class="skin-btn locked" id="s-dragon" onclick="pickSkin('dragon', 60); this.blur();">Shadow Dragon (60 Coins)</button>
     </div>
 
-    <div class="mod-panel">
-      <div class="mod-group">
-        <label>3D MAP:</label>
-        <select onchange="changeMap(this.value); this.blur();">
+    <div class="panel">
+      <div>
+        <strong>3D MAP:</strong>
+        <select onchange="setMap(this.value); this.blur();">
           <option value="cyber">Cyber City 3D</option>
           <option value="lava">Volcano Canyon 3D</option>
           <option value="sunset">Synthwave Desert 3D</option>
-          <option value="space">Nebula Station 3D (Low-G)</option>
+          <option value="space">Nebula Space 3D (Low-G)</option>
         </select>
       </div>
-
-      <div class="mod-group">
-        <label>SPEED: <span id="speed-display">1.0x</span></label>
-        <input type="range" min="0.5" max="2.2" step="0.1" value="1.0" oninput="updateSpeed(this.value)" onchange="this.blur()">
+      <div>
+        <strong>SPEED: <span id="spd-txt">1.0x</span></strong>
+        <input type="range" min="0.5" max="2.2" step="0.1" value="1.0" oninput="setSpd(this.value)" onchange="this.blur()">
       </div>
-
-      <div class="mod-group">
-        <label style="cursor:pointer; color:#ff007f;">
-          <input type="checkbox" onchange="noclip = this.checked; this.blur();"> NOCLIP
-        </label>
-      </div>
+      <label style="cursor:pointer; color:#ff007f; font-weight:bold;">
+        <input type="checkbox" onchange="noclip = this.checked; this.blur();"> NOCLIP
+      </label>
     </div>
   </div>
 
 <script>
-  function hideLoadingScreen() {
-    const scr = document.getElementById('loading-screen');
-    if (scr) {
-      scr.style.opacity = '0';
-      setTimeout(function() { if (scr.parentNode) scr.parentNode.removeChild(scr); }, 400);
+  setTimeout(function() { document.getElementById('bar-fill').style.width = '50%'; }, 150);
+  setTimeout(function() { document.getElementById('bar-fill').style.width = '100%'; }, 450);
+  setTimeout(function() {
+    var l = document.getElementById('loader');
+    if (l) { l.style.opacity = '0'; setTimeout(function() { l.remove(); }, 350); }
+  }, 850);
+
+  var c = document.getElementById('c');
+  var ctx = c.getContext('2d');
+  var menu = document.getElementById('menu');
+  var msg = document.getElementById('msg');
+  var scoreEl = document.getElementById('score');
+  var bestEl = document.getElementById('best');
+  var coinsEl = document.getElementById('coins');
+  var jumpsEl = document.getElementById('jumps');
+
+  var maps = {
+    cyber:  { body:'#070412', top:'#09051d', bot:'#1c1045', far:'#130b33', mid:'#1e114d', fTop:'#160d38', fSide:'#0c0621', grid:'#00f3ff', ob:'#ff007f', obS:'#99004d', obT:'#ff66b2', g:0.68 },
+    lava:   { body:'#170402', top:'#1f0603', bot:'#591408', far:'#360b05', mid:'#4d1007', fTop:'#3b0c05', fSide:'#1c0401', grid:'#ff6a00', ob:'#ff2a00', obS:'#8a1700', obT:'#ff884d', g:0.68 },
+    sunset: { body:'#16071c', top:'#1a0826', bot:'#7a1c59', far:'#3b1042', mid:'#541657', fTop:'#2b0b36', fSide:'#14041a', grid:'#ff00aa', ob:'#ffaa00', obS:'#996600', obT:'#ffdd77', g:0.68 },
+    space:  { body:'#030510', top:'#02030a', bot:'#0f173d', far:'#090e26', mid:'#121b47', fTop:'#0e1538', fSide:'#06091c', grid:'#b700ff', ob:'#b700ff', obS:'#62008a', obT:'#df80ff', g:0.36 }
+  };
+
+  var skins = {
+    cyber:  { m:'#00f3ff', s:'#0088aa', e:'#070412', name:'Cyber Rex' },
+    gold:   { m:'#ffd700', s:'#b38f00', e:'#070412', name:'Golden Rex' },
+    bot:    { m:'#39ff14', s:'#1f9908', e:'#ff0055', name:'Neon Bot' },
+    dragon: { m:'#ff007f', s:'#800040', e:'#ffff00', name:'Shadow Dragon' }
+  };
+
+  var curMap = maps.cyber;
+  var spdMult = 1.0;
+  var noclip = false;
+  var running = false;
+  var score = 0;
+  var best = Number(localStorage.getItem('cr3d_best')) || 0;
+  var coins = Number(localStorage.getItem('cr3d_coins')) || 0;
+  var owned = JSON.parse(localStorage.getItem('cr3d_owned') || '["cyber"]');
+  var curSkin = localStorage.getItem('cr3d_skin') || 'cyber';
+
+  bestEl.textContent = best;
+  coinsEl.textContent = coins;
+
+  function renderShop() {
+    var costs = { cyber:0, gold:15, bot:35, dragon:60 };
+    for (var k in costs) {
+      var b = document.getElementById('s-' + k);
+      var has = owned.indexOf(k) > -1;
+      var eq = curSkin === k;
+      b.className = 'skin-btn' + (eq ? ' active' : '') + (!has ? ' locked' : '');
+      b.textContent = has ? skins[k].name + (eq ? ' (Equipped)' : ' (Owned)') : skins[k].name + ' (' + costs[k] + ' Coins)';
     }
   }
 
-  let loadProgress = 0;
-  const loadTimer = setInterval(function() {
-    loadProgress += 25;
-    const bar = document.getElementById('loading-bar');
-    if (bar) bar.style.width = Math.min(loadProgress, 100) + '%';
-    if (loadProgress >= 100) {
-      clearInterval(loadTimer);
-      setTimeout(hideLoadingScreen, 250);
+  function pickSkin(id, cost) {
+    if (owned.indexOf(id) > -1) {
+      curSkin = id;
+      localStorage.setItem('cr3d_skin', curSkin);
+      renderShop();
+    } else if (coins >= cost) {
+      coins -= cost;
+      owned.push(id);
+      curSkin = id;
+      localStorage.setItem('cr3d_coins', coins);
+      localStorage.setItem('cr3d_owned', JSON.stringify(owned));
+      localStorage.setItem('cr3d_skin', curSkin);
+      coinsEl.textContent = coins;
+      renderShop();
+    } else {
+      msg.textContent = 'NEED ' + (cost - coins) + ' MORE COINS!';
     }
-  }, 150);
+  }
+  renderShop();
 
-  setTimeout(hideLoadingScreen, 1600);
+  var groundY = 265;
+  var p = { x:110, y:groundY - 52, w:40, h:52, vy:0, jumps:0, max:2, step:0 };
+  var obs = new Array();
+  var coinList = new Array();
+  var parts = new Array();
+  var farX = 0, midX = 0, flrX = 0, spTimer = 0, cnTimer = 45;
 
-  const canvas = document.getElementById('game');
-  const ctx = canvas.getContext('2d');
-  const overlay = document.getElementById('overlay');
-  const overlayTitle = document.getElementById('overlay-title');
-  const scoreEl = document.getElementById('score');
-  const bestEl = document.getElementById('best');
-  const coinsEl = document.getElementById('coins');
-  const jumpsEl = document.getElementById('jumps');
+  function setMap(v) {
+    curMap = maps[v];
+    document.body.style.background = curMap.body;
+    document.getElementById('title').style.color = curMap.grid;
+    document.getElementById('title').style.textShadow = '0 0 15px ' + curMap.grid;
+    document.getElementById('wrap').style.borderColor = curMap.grid;
+  }
 
-  const maps = {
-    cyber:  { body: '#070412', skyTop: '#09051d', skyBot: '#1c1045', farColor: '#130b33', midColor: '#1e114d', floorTop: '#160d38', floorSide: '#0c0621', grid: '#00f3ff', obMain: '#ff007f', obSide: '#99004d', obTop: '#ff66b2', gravity: 0.68 },
-    lava:   { body: '#170402', skyTop: '#1f0603', skyBot: '#591408', farColor: '#360b05', midColor: '#4d1007', floorTop: '#3b0c05', floorSide: '#1c0401', grid: '#ff6a00', obMain: '#ff2a00', obSide: '#8a1700', obTop: '#ff884d', gravity: 0.68 },
-    sunset: { body: '#16071c', skyTop: '#1a0826', skyBot: '#7a1c59', farColor: '#3b1042', midColor: '#541657', floorTop: '#2b0b36', floorSide: '#14041a', grid: '#ff00aa', obMain: '#ffaa00', obSide: '#996600', obTop: '#ffdd77', gravity: 0.68 },
-    space:  { body: '#030510', skyTop: '#02030a', skyBot: '#0f173d', farColor: '#090e26', midColor: '#121b47', floorTop: '#0e1538', floorSide: '#06091c', grid: '#b700ff', obMain: '#b700ff', obSide: '#62008a', obTop: '#df80ff', gravity: 0.36 }
-  };
-
-  let curMap = maps.cyber;
-  let speedMult = 1.0;
-  let noclip = false;
-  let running = false;
-  let score = 0;
-  let best = parseInt(localStorage.getItem('cyberRex3dBest')) || 0;
-  let totalCoins = parseInt(localStorage.getItem('cyberRex3dCoins')) || 0;
-  let unlocked = JSON.parse(localStorage.getItem('cyberRex3dUnlocked') || '["cyber"]');
-  let activeChar = localStorage.getItem('cyberRex3dActive') || 'cyber';
-
-  bestEl.textContent = best;
-  coinsEl.textContent = totalCoins;
-
-  const charStyles = {
-    cyber:  { main: '#00f3ff', side: '#0088aa', eye: '#070412', name: 'Cyber Rex' },
-    gold:   { main: '#ffd700', side: '#b38f00', eye: '#070412', name: 'Golden Rex' },
-    bot:    { main: '#39ff14', side: '#1f9908', eye: '#ff0055', name: 'Neon Bot' },
-    dragon: { main: '#ff007f', side: '#800040', eye: '#ffff00', name: 'Shadow Dragon' }
-  };
-
-  function updateShopUI() {
-    const prices = { cyber: 0, gold: 15, bot: 35, dragon: 60 };
-    Object.keys(prices).forEach(function(id) {
-      const btn = document.getElementById('btn-' + id);
-      if (!btn) return;
-      const isOwned = unlocked.indexOf(id) !== -1;
-      const isActive = activeChar === id;
-      btn.className = 'char-card' + (isActive ? ' active' : '') + (!isOwned ? ' locked' : '');
-      btn.textContent = isOwned
-        ? charStyles[id].name + (isActive ? ' (Equipped)' : ' (Owned)')
-        : charStyles[id].name + ' (' + prices[id] + ' Coins)';
-    });
+  function setSpd(v) {
+    spdMult = Number(v);
+    document.getElementById('spd-txt').textContent = spdMult.toFixed(1) + 'x';
   }
 
