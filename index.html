@@ -70,12 +70,13 @@
     .gold { color: #ffd700; text-shadow: 0 0 10px rgba(255, 215, 0, 0.6); }
     #wrap {
       position: relative;
+      width: min(860px, 95vw);
       border: 3px solid #00f3ff;
       border-radius: 14px;
       box-shadow: 0 15px 40px rgba(0, 243, 255, 0.35);
       overflow: hidden;
     }
-    canvas { display: block; }
+    canvas { display: block; width: 100%; height: auto; }
     #menu {
       position: absolute;
       inset: 0;
@@ -141,6 +142,13 @@
       font-weight: bold;
       cursor: pointer;
     }
+    @media (max-width: 600px) {
+      h1#title { font-size: 1.6rem; letter-spacing: 3px; }
+      #hud { gap: 10px; flex-wrap: wrap; justify-content: center; font-size: 0.85rem; }
+      #menu h2 { font-size: 1.45rem; }
+      #menu p { padding: 0 12px; text-align: center; font-size: 0.8rem; }
+      .panel { gap: 8px; padding: 8px; font-size: 0.85rem; }
+    }
   </style>
 </head>
 <body>
@@ -157,6 +165,8 @@
     <div>SCORE: <span id="score">0</span></div>
     <div>BEST: <span id="best">0</span></div>
     <div class="gold">COINS: <span id="coins">0</span></div>
+    <div>LEVEL: <span id="level">1</span></div>
+    <div>WORLD: <span id="world">1</span></div>
     <div>JUMPS: <span id="jumps">2</span>/2</div>
   </div>
 
@@ -165,7 +175,7 @@
     <div id="menu">
       <h2 id="msg">READY TO DASH?</h2>
       <p style="color:#cbd5e1;"><strong>SPACE</strong> or <strong>CLICK</strong> to Jump (Double Jump Enabled!)</p>
-      <button class="btn" onclick="start()">PLAY</button>
+      <button class="btn" onclick="start()">START</button>
     </div>
   </div>
 
@@ -216,10 +226,10 @@
   var jumpsEl = document.getElementById('jumps');
 
   var maps = {
-    cyber:  { body:'#070412', top:'#09051d', bot:'#1c1045', far:'#130b33', mid:'#1e114d', fTop:'#160d38', fSide:'#0c0621', grid:'#00f3ff', ob:'#ff007f', obS:'#99004d', obT:'#ff66b2', g:0.68 },
-    lava:   { body:'#170402', top:'#1f0603', bot:'#591408', far:'#360b05', mid:'#4d1007', fTop:'#3b0c05', fSide:'#1c0401', grid:'#ff6a00', ob:'#ff2a00', obS:'#8a1700', obT:'#ff884d', g:0.68 },
-    sunset: { body:'#16071c', top:'#1a0826', bot:'#7a1c59', far:'#3b1042', mid:'#541657', fTop:'#2b0b36', fSide:'#14041a', grid:'#ff00aa', ob:'#ffaa00', obS:'#996600', obT:'#ffdd77', g:0.68 },
-    space:  { body:'#030510', top:'#02030a', bot:'#0f173d', far:'#090e26', mid:'#121b47', fTop:'#0e1538', fSide:'#06091c', grid:'#b700ff', ob:'#b700ff', obS:'#62008a', obT:'#df80ff', g:0.36 }
+    cyber:  { name:'Cyber City', body:'#070412', top:'#09051d', bot:'#1c1045', far:'#130b33', mid:'#1e114d', fTop:'#160d38', fSide:'#0c0621', grid:'#00f3ff', ob:'#ff007f', obS:'#99004d', obT:'#ff66b2', g:0.68 },
+    lava:   { name:'Volcano Canyon', body:'#170402', top:'#1f0603', bot:'#591408', far:'#360b05', mid:'#4d1007', fTop:'#3b0c05', fSide:'#1c0401', grid:'#ff6a00', ob:'#ff2a00', obS:'#8a1700', obT:'#ff884d', g:0.68 },
+    sunset: { name:'Synthwave Desert', body:'#16071c', top:'#1a0826', bot:'#7a1c59', far:'#3b1042', mid:'#541657', fTop:'#2b0b36', fSide:'#14041a', grid:'#ff00aa', ob:'#ffaa00', obS:'#996600', obT:'#ffdd77', g:0.68 },
+    space:  { name:'Nebula Space', body:'#030510', top:'#02030a', bot:'#0f173d', far:'#090e26', mid:'#121b47', fTop:'#0e1538', fSide:'#06091c', grid:'#b700ff', ob:'#b700ff', obS:'#62008a', obT:'#df80ff', g:0.36 }
   };
 
   var skins = {
@@ -230,6 +240,7 @@
   };
 
   var curMap = maps.cyber;
+  var currentThemeId = 'cyber';
   var spdMult = 1.0;
   var noclip = false;
   var running = false;
@@ -292,4 +303,324 @@
     spdMult = Number(v);
     document.getElementById('spd-txt').textContent = spdMult.toFixed(1) + 'x';
   }
+
+  var levelEl = document.getElementById('level');
+  var worldEl = document.getElementById('world');
+  var worldLevels = 500;
+  var scorePerLevel = 500;
+  var distance = 0;
+  var worldNumber = 1;
+  var roadScroll = 0;
+  var obstacleTimer = 0.9;
+  var coinTimer = 1.5;
+  var lastFrame = 0;
+  var stars = [];
+
+  for (var i = 0; i < 48; i++) {
+    stars.push({ x:Math.random() * c.width, y:Math.random() * 120, size:Math.random() * 2 + 0.5 });
+  }
+
+  function applyWorld() {
+    var level = Math.floor(score / scorePerLevel) + 1;
+    worldNumber = Math.floor((level - 1) / worldLevels) + 1;
+    var mapIds = Object.keys(maps);
+    var selectedMap = document.querySelector('.panel select').value;
+    var mapIndex = Math.max(0, mapIds.indexOf(selectedMap));
+    var themeIndex = (mapIndex + worldNumber - 1) % mapIds.length;
+    currentThemeId = mapIds[themeIndex];
+    curMap = maps[currentThemeId];
+    document.body.style.background = curMap.body;
+    document.getElementById('title').style.color = curMap.grid;
+    document.getElementById('title').style.textShadow = '0 0 15px ' + curMap.grid;
+    document.getElementById('wrap').style.borderColor = curMap.grid;
+    levelEl.textContent = level;
+    worldEl.textContent = worldNumber + ' · ' + curMap.name;
+  }
+
+  function setMap(v) {
+    if (!maps[v]) {
+      throw new Error('Unknown map: ' + v);
+    }
+    applyWorld();
+  }
+
+  function start() {
+    running = true;
+    score = 0;
+    distance = 0;
+    obs = [];
+    coinList = [];
+    spTimer = 0.9;
+    cnTimer = 1.5;
+    p.y = groundY - p.h;
+    p.vy = 0;
+    p.jumps = 0;
+    p.step = 0;
+    scoreEl.textContent = '0';
+    jumpsEl.textContent = '2';
+    msg.textContent = 'READY TO DASH?';
+    menu.querySelector('button').textContent = 'START';
+    menu.style.display = 'none';
+    applyWorld();
+  }
+
+  function jump() {
+    if (!running || p.jumps >= p.max) return;
+    p.vy = p.jumps === 0 ? -590 : -540;
+    p.jumps++;
+    jumpsEl.textContent = p.max - p.jumps;
+  }
+
+  function endGame() {
+    if (!running) return;
+    running = false;
+    msg.textContent = 'GAME OVER · SCORE ' + score;
+    menu.querySelector('button').textContent = 'PLAY AGAIN';
+    menu.style.display = 'flex';
+  }
+
+  function drawWorld() {
+    var horizon = 92;
+    var center = 430;
+    var sky = ctx.createLinearGradient(0, 0, 0, groundY);
+    sky.addColorStop(0, curMap.top);
+    sky.addColorStop(1, curMap.bot);
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, c.width, c.height);
+
+    if (currentThemeId === 'space') {
+      ctx.fillStyle = 'rgba(255,255,255,.8)';
+      stars.forEach(function(star) {
+        ctx.fillRect(star.x, star.y, star.size, star.size);
+      });
+    }
+
+    ctx.fillStyle = curMap.far;
+    ctx.beginPath();
+    ctx.moveTo(0, horizon + 28);
+    for (var ridgeX = 0; ridgeX <= c.width; ridgeX += 70) {
+      ctx.lineTo(ridgeX, horizon + 8 + Math.sin(ridgeX * 0.025) * 17);
+    }
+    ctx.lineTo(c.width, groundY);
+    ctx.lineTo(0, groundY);
+    ctx.closePath();
+    ctx.fill();
+
+    for (var building = 0; building < 12; building++) {
+      var buildingWidth = 18 + (building % 4) * 8;
+      var buildingHeight = 18 + ((building * 17) % 42);
+      var buildingX = building * 78 - 20;
+      ctx.fillStyle = curMap.mid;
+      ctx.fillRect(buildingX, horizon + 30 - buildingHeight, buildingWidth, buildingHeight + 30);
+      ctx.fillStyle = curMap.grid;
+      ctx.globalAlpha = 0.45;
+      for (var windowY = horizon + 35 - buildingHeight; windowY < horizon + 25; windowY += 11) {
+        ctx.fillRect(buildingX + 5, windowY, 3, 4);
+        ctx.fillRect(buildingX + 12, windowY, 3, 4);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.fillStyle = curMap.fTop;
+    ctx.beginPath();
+    ctx.moveTo(center - 15, horizon);
+    ctx.lineTo(center + 15, horizon);
+    ctx.lineTo(c.width + 70, c.height);
+    ctx.lineTo(-70, c.height);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = curMap.grid;
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = 1;
+    for (var gridLine = 0; gridLine < 12; gridLine++) {
+      var progress = (gridLine / 12 + roadScroll) % 1;
+      var gridY = horizon + Math.pow(progress, 1.65) * (c.height - horizon);
+      var halfWidth = 15 + progress * 370;
+      ctx.beginPath();
+      ctx.moveTo(center - halfWidth, gridY);
+      ctx.lineTo(center + halfWidth, gridY);
+      ctx.stroke();
+    }
+    for (var side = -1; side <= 1; side += 2) {
+      ctx.beginPath();
+      ctx.moveTo(center + side * 15, horizon);
+      ctx.lineTo(center + side * 370, c.height);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    for (var post = 0; post < 7; post++) {
+      var postProgress = (post / 7 + roadScroll * 0.7) % 1;
+      var postY = horizon + Math.pow(postProgress, 1.65) * (c.height - horizon);
+      var postSize = 3 + postProgress * 22;
+      var postOffset = 20 + postProgress * 405;
+      ctx.fillStyle = curMap.grid;
+      ctx.globalAlpha = 0.35 + postProgress * 0.5;
+      ctx.fillRect(center - postOffset - postSize, postY - postSize * 3, postSize, postSize * 3);
+      ctx.fillRect(center + postOffset, postY - postSize * 3, postSize, postSize * 3);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function projectObject(z, lane) {
+    var depth = Math.max(0, Math.min(1, 1 - z));
+    var perspective = Math.pow(depth, 1.65);
+    return {
+      x:430 + lane * (20 + perspective * 370),
+      y:92 + perspective * (c.height - 92),
+      scale:0.18 + perspective * 0.82
+    };
+  }
+
+  function drawObstacle(obstacle) {
+    var point = projectObject(obstacle.z, obstacle.lane);
+    var width = obstacle.w * point.scale;
+    var height = obstacle.h * point.scale;
+    var x = point.x - width / 2;
+    var y = point.y - height;
+    var depth = Math.max(4, width * 0.22);
+    ctx.fillStyle = curMap.obS;
+    ctx.beginPath();
+    ctx.moveTo(x + width, y);
+    ctx.lineTo(x + width + depth, y - depth * 0.45);
+    ctx.lineTo(x + width + depth, point.y - depth * 0.45);
+    ctx.lineTo(x + width, point.y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = curMap.obT;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + depth, y - depth * 0.45);
+    ctx.lineTo(x + width + depth, y - depth * 0.45);
+    ctx.lineTo(x + width, y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = curMap.ob;
+    ctx.fillRect(x, y, width, height);
+  }
+
+  function drawCoin(coin) {
+    var point = projectObject(coin.z, coin.lane);
+    var radius = 3 + point.scale * 9;
+    ctx.strokeStyle = '#ffd700';
+    ctx.lineWidth = Math.max(2, point.scale * 4);
+    ctx.beginPath();
+    ctx.ellipse(point.x, point.y - radius * 2.4, radius * 0.72, radius, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  function drawDinosaur() {
+    var skin = skins[curSkin] || skins.cyber;
+    var x = p.x;
+    var y = p.y;
+    var leg = Math.floor(p.step) % 2;
+    ctx.fillStyle = 'rgba(0,0,0,.35)';
+    ctx.beginPath();
+    ctx.ellipse(x + 23, groundY - 2, 27, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = skin.m;
+    ctx.fillRect(x + 8, y + 23, 27, 21);
+    ctx.fillRect(x + 28, y + 10, 13, 24);
+    ctx.fillRect(x + 33, y + 5, 17, 15);
+    ctx.fillRect(x + 43, y + 13, 9, 7);
+    ctx.fillRect(x + 1, y + 27, 10, 7);
+    ctx.fillStyle = skin.s;
+    ctx.fillRect(x + 13, y + 18, 19, 6);
+    ctx.fillRect(x + 24, y + 31, 8, 8);
+    ctx.fillStyle = skin.e;
+    ctx.fillRect(x + 43, y + 8, 3, 3);
+    ctx.fillStyle = skin.m;
+    ctx.fillRect(x + 11, y + 42, 9, leg ? 13 : 7);
+    ctx.fillRect(x + 28, y + 42, 9, leg ? 7 : 13);
+    ctx.fillStyle = skin.s;
+    ctx.fillRect(x + 8, y + 52, 13, 3);
+    ctx.fillRect(x + 26, y + 52, 13, 3);
+  }
+
+  function update(delta) {
+    var dt = Math.min(delta / 1000, 0.04);
+    if (!running) return;
+
+    var travelSpeed = 280 * spdMult;
+    distance += travelSpeed * dt;
+    score = Math.floor(distance / 8);
+    scoreEl.textContent = score;
+    if (score > best) {
+      best = score;
+      bestEl.textContent = best;
+      localStorage.setItem('cr3d_best', best);
+    }
+    applyWorld();
+    roadScroll = (roadScroll + dt * spdMult * 0.85) % 1;
+
+    p.step += dt * 12;
+    p.vy += curMap.g * 1800 * dt;
+    p.y += p.vy * dt;
+    if (p.y >= groundY - p.h) {
+      p.y = groundY - p.h;
+      p.vy = 0;
+      p.jumps = 0;
+      jumpsEl.textContent = '2';
+    }
+
+    spTimer -= dt;
+    if (spTimer <= 0) {
+      obs.push({ z:1, lane:-0.83, w:42 + Math.random() * 12, h:42 + Math.random() * 25 });
+      spTimer = 1.25 + Math.random() * 0.65;
+    }
+    cnTimer -= dt;
+    if (cnTimer <= 0) {
+      coinList.push({ z:1, lane:-0.83 });
+      cnTimer = 1.5 + Math.random() * 1.4;
+    }
+
+    obs.forEach(function(obstacle) {
+      obstacle.z -= dt * (0.42 + spdMult * 0.11);
+      if (running && !noclip && obstacle.z < 0.075 && obstacle.z > -0.06 &&
+          p.y > groundY - p.h - 24) {
+        endGame();
+      }
+    });
+    obs = obs.filter(function(obstacle) { return obstacle.z > -0.12; });
+    coinList.forEach(function(coin) {
+      coin.z -= dt * (0.42 + spdMult * 0.11);
+      if (coin.z < 0.09 && coin.z > -0.04) {
+        coins++;
+        coinsEl.textContent = coins;
+        localStorage.setItem('cr3d_coins', coins);
+        coin.z = -1;
+      }
+    });
+    coinList = coinList.filter(function(coin) { return coin.z > -0.12; });
+  }
+
+  function draw() {
+    drawWorld();
+    coinList.slice().reverse().forEach(drawCoin);
+    obs.slice().reverse().forEach(drawObstacle);
+    drawDinosaur();
+  }
+
+  function frame(timestamp) {
+    var delta = lastFrame ? timestamp - lastFrame : 16;
+    lastFrame = timestamp;
+    update(delta);
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  c.addEventListener('pointerdown', jump);
+  document.addEventListener('keydown', function(event) {
+    if (event.code === 'Space' || event.code === 'ArrowUp' || event.code === 'KeyW') {
+      event.preventDefault();
+      jump();
+    }
+  });
+  renderShop();
+  applyWorld();
+  requestAnimationFrame(frame);
+</script>
+</body>
+</html>
 
