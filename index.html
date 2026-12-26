@@ -2,625 +2,844 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b17">
+  <link rel="icon" href="data:,">
   <title>CYBER REX 3D</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    :root {
+      color-scheme: dark;
+      --accent: #61f5e8;
+      --accent-rgb: 97, 245, 232;
+      --pink: #ff4d9d;
+      --ink: #080b17;
+      --muted: #9aa8bf;
+    }
+
+    * { box-sizing: border-box; }
+
     body {
-      background: #070412;
-      color: #ffffff;
-      font-family: system-ui, -apple-system, sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
+      min-width: 320px;
       min-height: 100vh;
+      margin: 0;
+      padding: 28px 20px 36px;
       overflow-x: hidden;
+      color: #f5f7ff;
+      background:
+        radial-gradient(ellipse at 50% -18%, rgba(var(--accent-rgb), .15), transparent 55%),
+        #080b17;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      transition: background-color .3s ease;
     }
-    #loader {
-      position: fixed;
-      inset: 0;
-      background: #070412;
+
+    button, select { font: inherit; }
+    button { color: inherit; }
+
+    .shell { width: min(1120px, 100%); margin: 0 auto; }
+
+    .topline {
       display: flex;
-      flex-direction: column;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin: 0 2px 16px;
+    }
+
+    .brand-kicker, .eyebrow {
+      color: var(--accent);
+      font-size: .68rem;
+      font-weight: 850;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 5px 0 0;
+      font-size: clamp(1.7rem, 4vw, 2.75rem);
+      font-weight: 950;
+      letter-spacing: .08em;
+      line-height: 1;
+      text-shadow: 0 0 24px rgba(var(--accent-rgb), .32);
+    }
+
+    .map-picker {
+      display: flex;
       align-items: center;
-      justify-content: center;
-      z-index: 9999;
-      transition: opacity 0.35s ease;
-    }
-    #loader h2 {
-      font-size: 3rem;
-      font-weight: 900;
-      letter-spacing: 6px;
-      color: #00f3ff;
-      text-shadow: 0 0 20px #00f3ff, 0 0 40px #ff007f;
-      margin-bottom: 18px;
-    }
-    .bar-box {
-      width: 280px;
-      height: 14px;
-      border: 2px solid #00f3ff;
-      border-radius: 99px;
-      padding: 2px;
-      box-shadow: 0 0 15px rgba(0, 243, 255, 0.5);
-    }
-    #bar-fill {
-      width: 10%;
-      height: 100%;
-      background: linear-gradient(90deg, #00f3ff, #ff007f);
-      border-radius: 99px;
-      transition: width 0.2s ease;
-    }
-    #loader p { margin-top: 14px; color: #94a3b8; font-size: 0.9rem; letter-spacing: 1px; }
-    h1#title {
-      font-size: 2.3rem;
-      font-weight: 900;
-      letter-spacing: 5px;
-      margin: 8px 0;
-      color: #00f3ff;
-      text-shadow: 0 0 15px #00f3ff;
-    }
-    #hud {
-      display: flex;
-      gap: 26px;
-      font-size: 1.05rem;
+      gap: 10px;
+      color: var(--muted);
+      font-size: .7rem;
       font-weight: 800;
-      margin-bottom: 10px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
     }
-    .gold { color: #ffd700; text-shadow: 0 0 10px rgba(255, 215, 0, 0.6); }
-    #wrap {
+
+    select {
+      min-width: 158px;
+      padding: 10px 34px 10px 12px;
+      border: 1px solid rgba(var(--accent-rgb), .45);
+      border-radius: 8px;
+      outline: none;
+      color: #f5f7ff;
+      background: #101629;
+      cursor: pointer;
+    }
+
+    select:focus-visible, button:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 3px;
+    }
+
+    .hud {
+      display: flex;
+      align-items: stretch;
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    .stat {
+      min-width: 112px;
+      padding: 9px 13px 8px;
+      border: 1px solid rgba(255,255,255,.09);
+      border-radius: 9px;
+      background: rgba(15, 21, 39, .86);
+    }
+
+    .stat-label {
+      display: block;
+      margin-bottom: 2px;
+      color: var(--muted);
+      font-size: .59rem;
+      font-weight: 800;
+      letter-spacing: .16em;
+    }
+
+    .stat-value { font-size: 1.05rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .stat.coins .stat-value { color: #ffd76b; }
+    .stat.jumps .stat-value { color: var(--accent); }
+
+    .stage {
       position: relative;
-      width: min(860px, 95vw);
-      border: 3px solid #00f3ff;
-      border-radius: 14px;
-      box-shadow: 0 15px 40px rgba(0, 243, 255, 0.35);
+      width: 100%;
+      aspect-ratio: 16 / 8.4;
+      min-height: 300px;
       overflow: hidden;
+      border: 1px solid rgba(var(--accent-rgb), .48);
+      border-radius: 15px;
+      background: #101329;
+      box-shadow: 0 18px 65px rgba(0,0,0,.4), 0 0 30px rgba(var(--accent-rgb), .12);
+      isolation: isolate;
     }
-    canvas { display: block; width: 100%; height: auto; }
-    #menu {
+
+    #world {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: manipulation;
+      outline: none;
+    }
+
+    .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(7, 4, 18, 0.8);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      backdrop-filter: blur(4px);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: linear-gradient(90deg, rgba(5,8,18,.78), rgba(5,8,18,.4) 62%, rgba(5,8,18,.12));
+      backdrop-filter: blur(2px);
+      transition: opacity .2s ease;
     }
-    #menu h2 { font-size: 2rem; color: #ff007f; text-shadow: 0 0 15px #ff007f; }
-    .btn {
-      padding: 12px 38px;
-      font-size: 1.2rem;
-      font-weight: 900;
-      letter-spacing: 2px;
-      color: #070412;
-      background: #00f3ff;
-      border: none;
-      border-radius: 50px;
+
+    .overlay[hidden] { display: none; }
+
+    .menu-card {
+      width: min(460px, 100%);
+      margin-right: auto;
+      padding: clamp(18px, 4vw, 34px);
+      border: 1px solid rgba(255,255,255,.13);
+      border-radius: 14px;
+      background: rgba(8, 12, 26, .85);
+      box-shadow: 0 18px 50px rgba(0,0,0,.3);
+    }
+
+    .menu-card h2 {
+      margin: 8px 0 7px;
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      font-weight: 950;
+      letter-spacing: .045em;
+      line-height: .96;
+    }
+
+    .menu-card p { margin: 0; color: #bdc7da; font-size: .9rem; line-height: 1.55; }
+    .map-title { margin: 21px 0 9px; color: var(--muted); font-size: .62rem; font-weight: 850; letter-spacing: .16em; }
+
+    .map-cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .map-card {
+      min-height: 58px;
+      padding: 8px 5px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 7px;
+      background: rgba(255,255,255,.045);
+      color: #d7dced;
       cursor: pointer;
-      box-shadow: 0 0 20px #00f3ff;
+      font-size: .65rem;
+      font-weight: 800;
+      line-height: 1.2;
+      transition: border-color .16s ease, background .16s ease, transform .16s ease;
     }
-    .panels {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-top: 12px;
-      width: 860px;
-      max-width: 95vw;
-    }
-    .panel {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(0, 243, 255, 0.35);
-      border-radius: 12px;
-      padding: 10px 18px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      align-items: center;
-      justify-content: center;
-    }
-    .shop { border-color: rgba(255, 215, 0, 0.45); }
-    .skin-btn {
-      background: #140d2b;
-      border: 2px solid #334155;
+
+    .map-card:hover { transform: translateY(-2px); }
+    .map-card[aria-pressed="true"] { border-color: var(--accent); background: rgba(var(--accent-rgb), .13); color: #fff; }
+    .map-icon { display: block; margin-bottom: 4px; font-size: 1rem; }
+
+    .play-button {
+      width: 100%;
+      margin-top: 15px;
+      padding: 13px 18px;
+      border: 0;
       border-radius: 8px;
-      padding: 6px 12px;
+      color: #071016;
+      background: var(--accent);
+      box-shadow: 0 0 25px rgba(var(--accent-rgb), .22);
       cursor: pointer;
-      font-weight: 700;
-      font-size: 0.88rem;
-      color: #fff;
+      font-size: .9rem;
+      font-weight: 950;
+      letter-spacing: .16em;
+      transition: filter .16s ease, transform .16s ease;
     }
-    .skin-btn.active { border-color: #00f3ff; box-shadow: 0 0 10px rgba(0, 243, 255, 0.6); }
-    .skin-btn.locked { border-color: #ffd700; color: #ffd700; }
-    select, input[type="range"] {
-      background: #140d2b;
-      color: #00f3ff;
-      border: 1px solid #00f3ff;
-      border-radius: 6px;
-      padding: 5px 8px;
-      font-weight: bold;
-      cursor: pointer;
+
+    .play-button:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .controls { margin-top: 10px !important; color: #929fb7 !important; font-size: .72rem !important; text-align: center; }
+
+    .below {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 12px 3px 0;
+      color: #8e9bb1;
+      font-size: .72rem;
     }
-    @media (max-width: 600px) {
-      h1#title { font-size: 1.6rem; letter-spacing: 3px; }
-      #hud { gap: 10px; flex-wrap: wrap; justify-content: center; font-size: 0.85rem; }
-      #menu h2 { font-size: 1.45rem; }
-      #menu p { padding: 0 12px; text-align: center; font-size: 0.8rem; }
-      .panel { gap: 8px; padding: 8px; font-size: 0.85rem; }
+
+    .below strong { color: #d8e1f1; }
+
+    @media (max-width: 660px) {
+      body { padding: 18px 12px 26px; }
+      .topline { align-items: flex-start; flex-direction: column; gap: 12px; }
+      .map-picker { width: 100%; justify-content: space-between; }
+      .map-picker select { flex: 1; }
+      .hud { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+      .stat { min-width: 0; padding: 7px 8px; }
+      .stat-label { font-size: .52rem; letter-spacing: .1em; }
+      .stat-value { font-size: .95rem; }
+      .stage { aspect-ratio: 1.15 / 1; min-height: 370px; max-height: 62vh; }
+      .overlay { padding: 12px; background: rgba(5,8,18,.48); }
+      .menu-card { margin: 0; padding: 17px; }
+      .menu-card h2 { font-size: 2rem; }
+      .menu-card p { font-size: .78rem; }
+      .map-card { min-height: 52px; font-size: .58rem; }
+      .below { font-size: .65rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
     }
   </style>
 </head>
 <body>
-
-  <div id="loader">
-    <h2>CYBER REX 3D</h2>
-    <div class="bar-box"><div id="bar-fill"></div></div>
-    <p>LOADING 3D WORLD &amp; SHOP...</p>
-  </div>
-
-  <h1 id="title">CYBER REX 3D</h1>
-
-  <div id="hud">
-    <div>SCORE: <span id="score">0</span></div>
-    <div>BEST: <span id="best">0</span></div>
-    <div class="gold">COINS: <span id="coins">0</span></div>
-    <div>LEVEL: <span id="level">1</span></div>
-    <div>WORLD: <span id="world">1</span></div>
-    <div>JUMPS: <span id="jumps">2</span>/2</div>
-  </div>
-
-  <div id="wrap">
-    <canvas id="c" width="860" height="330"></canvas>
-    <div id="menu">
-      <h2 id="msg">READY TO DASH?</h2>
-      <p style="color:#cbd5e1;"><strong>SPACE</strong> or <strong>CLICK</strong> to Jump (Double Jump Enabled!)</p>
-      <button class="btn" onclick="start()">START</button>
-    </div>
-  </div>
-
-  <div class="panels">
-    <div class="panel shop">
-      <strong class="gold">SHOP:</strong>
-      <button class="skin-btn active" id="s-cyber" onclick="pickSkin('cyber', 0); this.blur();">Cyber Rex (Equipped)</button>
-      <button class="skin-btn locked" id="s-gold" onclick="pickSkin('gold', 15); this.blur();">Golden Rex (15 Coins)</button>
-      <button class="skin-btn locked" id="s-bot" onclick="pickSkin('bot', 35); this.blur();">Neon Bot (35 Coins)</button>
-      <button class="skin-btn locked" id="s-dragon" onclick="pickSkin('dragon', 60); this.blur();">Shadow Dragon (60 Coins)</button>
-    </div>
-
-    <div class="panel">
+  <main class="shell">
+    <header class="topline">
       <div>
-        <strong>3D MAP:</strong>
-        <select onchange="setMap(this.value); this.blur();">
-          <option value="cyber">Cyber City 3D</option>
-          <option value="lava">Volcano Canyon 3D</option>
-          <option value="sunset">Synthwave Desert 3D</option>
-          <option value="space">Nebula Space 3D (Low-G)</option>
+        <div class="brand-kicker">Neon survival run // 3D arcade</div>
+        <h1>CYBER REX <span style="color:var(--accent)">3D</span></h1>
+      </div>
+      <label class="map-picker" for="map-select">
+        <span>World</span>
+        <select id="map-select" aria-label="Choose a world">
+          <option value="cyber">Cyber City</option>
+          <option value="volcano">Volcano</option>
+          <option value="desert">Desert</option>
+          <option value="space">Space</option>
         </select>
-      </div>
-      <div>
-        <strong>SPEED: <span id="spd-txt">1.0x</span></strong>
-        <input type="range" min="0.5" max="2.2" step="0.1" value="1.0" oninput="setSpd(this.value)" onchange="this.blur()">
-      </div>
-      <label style="cursor:pointer; color:#ff007f; font-weight:bold;">
-        <input type="checkbox" onchange="noclip = this.checked; this.blur();"> NOCLIP
       </label>
+    </header>
+
+    <section class="hud" aria-label="Game stats">
+      <div class="stat"><span class="stat-label">SCORE</span><span class="stat-value" id="score">00000</span></div>
+      <div class="stat"><span class="stat-label">BEST</span><span class="stat-value" id="best">00000</span></div>
+      <div class="stat coins"><span class="stat-label">SHARDS</span><span class="stat-value" id="coins">0</span></div>
+      <div class="stat jumps"><span class="stat-label">JUMPS</span><span class="stat-value" id="jumps">2 / 2</span></div>
+    </section>
+
+    <section class="stage" aria-label="CYBER REX 3D game">
+      <canvas id="world" tabindex="0" aria-label="Game area. Press Space or click to jump."></canvas>
+      <div class="overlay" id="overlay">
+        <div class="menu-card">
+          <div class="eyebrow" id="menu-kicker">RUNNER SYSTEM // ONLINE</div>
+          <h2 id="menu-title">CYBER<br>REX 3D</h2>
+          <p id="menu-description">Dash through the neon frontier. Time your jumps, snag energy shards, and keep moving.</p>
+          <div class="map-title">SELECT YOUR WORLD</div>
+          <div class="map-cards" role="group" aria-label="Select a world">
+            <button class="map-card" type="button" data-map="cyber" aria-pressed="true"><span class="map-icon">▦</span>Cyber City</button>
+            <button class="map-card" type="button" data-map="volcano" aria-pressed="false"><span class="map-icon">▲</span>Volcano</button>
+            <button class="map-card" type="button" data-map="desert" aria-pressed="false"><span class="map-icon">◒</span>Desert</button>
+            <button class="map-card" type="button" data-map="space" aria-pressed="false"><span class="map-icon">✦</span>Space</button>
+          </div>
+          <button class="play-button" id="play-button" type="button">PLAY</button>
+          <p class="controls">SPACEBAR OR CLICK TO JUMP · DOUBLE JUMP ENABLED</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="below">
+      <span><strong>SPACE</strong> / <strong>CLICK</strong> — jump · double tap midair for a second jump</span>
+      <span>Collect shards. Avoid the spikes.</span>
     </div>
-  </div>
+  </main>
 
-<script>
-  setTimeout(function() { document.getElementById('bar-fill').style.width = '50%'; }, 150);
-  setTimeout(function() { document.getElementById('bar-fill').style.width = '100%'; }, 450);
-  setTimeout(function() {
-    var l = document.getElementById('loader');
-    if (l) { l.style.opacity = '0'; setTimeout(function() { l.remove(); }, 350); }
-  }, 850);
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    (function () {
+      "use strict";
 
-  var c = document.getElementById('c');
-  var ctx = c.getContext('2d');
-  var menu = document.getElementById('menu');
-  var msg = document.getElementById('msg');
-  var scoreEl = document.getElementById('score');
-  var bestEl = document.getElementById('best');
-  var coinsEl = document.getElementById('coins');
-  var jumpsEl = document.getElementById('jumps');
+      const canvas = document.getElementById("world");
+      const stage = canvas.parentElement;
+      const overlay = document.getElementById("overlay");
+      const playButton = document.getElementById("play-button");
+      const menuTitle = document.getElementById("menu-title");
+      const menuKicker = document.getElementById("menu-kicker");
+      const menuDescription = document.getElementById("menu-description");
+      const mapSelect = document.getElementById("map-select");
+      const scoreDisplay = document.getElementById("score");
+      const bestDisplay = document.getElementById("best");
+      const coinsDisplay = document.getElementById("coins");
+      const jumpsDisplay = document.getElementById("jumps");
 
-  var maps = {
-    cyber:  { name:'Cyber City', body:'#070412', top:'#09051d', bot:'#1c1045', far:'#130b33', mid:'#1e114d', fTop:'#160d38', fSide:'#0c0621', grid:'#00f3ff', ob:'#ff007f', obS:'#99004d', obT:'#ff66b2', g:0.68 },
-    lava:   { name:'Volcano Canyon', body:'#170402', top:'#1f0603', bot:'#591408', far:'#360b05', mid:'#4d1007', fTop:'#3b0c05', fSide:'#1c0401', grid:'#ff6a00', ob:'#ff2a00', obS:'#8a1700', obT:'#ff884d', g:0.68 },
-    sunset: { name:'Synthwave Desert', body:'#16071c', top:'#1a0826', bot:'#7a1c59', far:'#3b1042', mid:'#541657', fTop:'#2b0b36', fSide:'#14041a', grid:'#ff00aa', ob:'#ffaa00', obS:'#996600', obT:'#ffdd77', g:0.68 },
-    space:  { name:'Nebula Space', body:'#030510', top:'#02030a', bot:'#0f173d', far:'#090e26', mid:'#121b47', fTop:'#0e1538', fSide:'#06091c', grid:'#b700ff', ob:'#b700ff', obS:'#62008a', obT:'#df80ff', g:0.36 }
-  };
+      if (typeof THREE === "undefined") {
+        menuKicker.textContent = "3D ENGINE UNAVAILABLE";
+        menuDescription.textContent = "Three.js could not be reached. Check your connection and refresh to load the game.";
+        playButton.disabled = true;
+        return;
+      }
 
-  var skins = {
-    cyber:  { m:'#00f3ff', s:'#0088aa', e:'#070412', name:'Cyber Rex' },
-    gold:   { m:'#ffd700', s:'#b38f00', e:'#070412', name:'Golden Rex' },
-    bot:    { m:'#39ff14', s:'#1f9908', e:'#ff0055', name:'Neon Bot' },
-    dragon: { m:'#ff007f', s:'#800040', e:'#ffff00', name:'Shadow Dragon' }
-  };
+      const maps = {
+        cyber: {
+          name: "Cyber City", sky: 0x111332, fog: 0x111332, ground: 0x11152b,
+          grid: 0x32e5e3, accent: "#61f5e8", accentRgb: "97, 245, 232",
+          mountain: 0x24275a, far: 0x1b2044, building: 0x22284b, glow: 0xff4d9d
+        },
+        volcano: {
+          name: "Volcano", sky: 0x321613, fog: 0x321613, ground: 0x291613,
+          grid: 0xff783e, accent: "#ff8755", accentRgb: "255, 135, 85",
+          mountain: 0x64251e, far: 0x421a1b, building: 0x57251e, glow: 0xffcc56
+        },
+        desert: {
+          name: "Desert", sky: 0x49294b, fog: 0x49294b, ground: 0x302038,
+          grid: 0xff70bc, accent: "#ff70bc", accentRgb: "255, 112, 188",
+          mountain: 0x8a4567, far: 0x623453, building: 0x774265, glow: 0xffc66b
+        },
+        space: {
+          name: "Space", sky: 0x090d27, fog: 0x090d27, ground: 0x10172e,
+          grid: 0xb87aff, accent: "#bd8aff", accentRgb: "189, 138, 255",
+          mountain: 0x252447, far: 0x181b3b, building: 0x252447, glow: 0x51d9ff
+        }
+      };
 
-  var curMap = maps.cyber;
-  var currentThemeId = 'cyber';
-  var spdMult = 1.0;
-  var noclip = false;
-  var running = false;
-  var score = 0;
-  var best = Number(localStorage.getItem('cr3d_best')) || 0;
-  var coins = Number(localStorage.getItem('cr3d_coins')) || 0;
-  var owned = JSON.parse(localStorage.getItem('cr3d_owned') || '["cyber"]');
-  var curSkin = localStorage.getItem('cr3d_skin') || 'cyber';
+      let selectedMap = "cyber";
+      let running = false;
+      let score = 0;
+      let best = Number(localStorage.getItem("cyberRexBest")) || 0;
+      let shards = Number(localStorage.getItem("cyberRexShards")) || 0;
+      let elapsed = 0;
+      let spawnClock = 1.2;
+      let shardClock = 2.2;
+      let jumpCount = 0;
+      let velocityY = 0;
+      let rexStep = 0;
+      let lastTime = 0;
 
-  bestEl.textContent = best;
-  coinsEl.textContent = coins;
+      bestDisplay.textContent = String(best).padStart(5, "0");
+      coinsDisplay.textContent = String(shards);
 
-  function renderShop() {
-    var costs = { cyber:0, gold:15, bot:35, dragon:60 };
-    for (var k in costs) {
-      var b = document.getElementById('s-' + k);
-      var has = owned.indexOf(k) > -1;
-      var eq = curSkin === k;
-      b.className = 'skin-btn' + (eq ? ' active' : '') + (!has ? ' locked' : '');
-      b.textContent = has ? skins[k].name + (eq ? ' (Equipped)' : ' (Owned)') : skins[k].name + ' (' + costs[k] + ' Coins)';
-    }
-  }
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = .82;
 
-  function pickSkin(id, cost) {
-    if (owned.indexOf(id) > -1) {
-      curSkin = id;
-      localStorage.setItem('cr3d_skin', curSkin);
-      renderShop();
-    } else if (coins >= cost) {
-      coins -= cost;
-      owned.push(id);
-      curSkin = id;
-      localStorage.setItem('cr3d_coins', coins);
-      localStorage.setItem('cr3d_owned', JSON.stringify(owned));
-      localStorage.setItem('cr3d_skin', curSkin);
-      coinsEl.textContent = coins;
-      renderShop();
-    } else {
-      msg.textContent = 'NEED ' + (cost - coins) + ' MORE COINS!';
-    }
-  }
-  renderShop();
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 180);
+      camera.position.set(0, 5.6, 18);
+      camera.lookAt(0, 1.4, 0);
+      scene.add(new THREE.HemisphereLight(0xc8e5ff, 0x171326, .52));
 
-  var groundY = 265;
-  var p = { x:110, y:groundY - 52, w:40, h:52, vy:0, jumps:0, max:2, step:0 };
-  var obs = new Array();
-  var coinList = new Array();
-  var parts = new Array();
-  var farX = 0, midX = 0, flrX = 0, spTimer = 0, cnTimer = 45;
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.05);
+      keyLight.position.set(-5, 12, 8);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(1024, 1024);
+      keyLight.shadow.camera.left = -18;
+      keyLight.shadow.camera.right = 18;
+      keyLight.shadow.camera.top = 16;
+      keyLight.shadow.camera.bottom = -8;
+      keyLight.shadow.bias = -0.0005;
+      scene.add(keyLight);
 
-  function setMap(v) {
-    curMap = maps[v];
-    document.body.style.background = curMap.body;
-    document.getElementById('title').style.color = curMap.grid;
-    document.getElementById('title').style.textShadow = '0 0 15px ' + curMap.grid;
-    document.getElementById('wrap').style.borderColor = curMap.grid;
-  }
+      const fillLight = new THREE.PointLight(0x43dfe0, 7, 30);
+      fillLight.position.set(-3, 5, 2);
+      scene.add(fillLight);
 
-  function setSpd(v) {
-    spdMult = Number(v);
-    document.getElementById('spd-txt').textContent = spdMult.toFixed(1) + 'x';
-  }
+      const world = new THREE.Group();
+      const obstacleLayer = new THREE.Group();
+      const shardLayer = new THREE.Group();
+      scene.add(world, obstacleLayer, shardLayer);
 
-  var levelEl = document.getElementById('level');
-  var worldEl = document.getElementById('world');
-  var worldLevels = 500;
-  var scorePerLevel = 500;
-  var distance = 0;
-  var worldNumber = 1;
-  var roadScroll = 0;
-  var obstacleTimer = 0.9;
-  var coinTimer = 1.5;
-  var lastFrame = 0;
-  var stars = [];
+      const groundMaterial = new THREE.MeshStandardMaterial({ color: maps.cyber.ground, roughness: .8, metalness: .18 });
+      const ground = new THREE.Mesh(new THREE.PlaneGeometry(150, 42), groundMaterial);
+      ground.rotation.x = -Math.PI / 2;
+      ground.position.set(0, -.12, -3);
+      ground.receiveShadow = true;
+      scene.add(ground);
 
-  for (var i = 0; i < 48; i++) {
-    stars.push({ x:Math.random() * c.width, y:Math.random() * 120, size:Math.random() * 2 + 0.5 });
-  }
+      const grid = new THREE.GridHelper(100, 100, maps.cyber.grid, maps.cyber.grid);
+      grid.position.set(0, .015, -2);
+      grid.material.transparent = true;
+      grid.material.opacity = .34;
+      scene.add(grid);
 
-  function applyWorld() {
-    var level = Math.floor(score / scorePerLevel) + 1;
-    worldNumber = Math.floor((level - 1) / worldLevels) + 1;
-    var mapIds = Object.keys(maps);
-    var selectedMap = document.querySelector('.panel select').value;
-    var mapIndex = Math.max(0, mapIds.indexOf(selectedMap));
-    var themeIndex = (mapIndex + worldNumber - 1) % mapIds.length;
-    currentThemeId = mapIds[themeIndex];
-    curMap = maps[currentThemeId];
-    document.body.style.background = curMap.body;
-    document.getElementById('title').style.color = curMap.grid;
-    document.getElementById('title').style.textShadow = '0 0 15px ' + curMap.grid;
-    document.getElementById('wrap').style.borderColor = curMap.grid;
-    levelEl.textContent = level;
-    worldEl.textContent = worldNumber + ' · ' + curMap.name;
-  }
-
-  function setMap(v) {
-    if (!maps[v]) {
-      throw new Error('Unknown map: ' + v);
-    }
-    applyWorld();
-  }
-
-  function start() {
-    running = true;
-    score = 0;
-    distance = 0;
-    obs = [];
-    coinList = [];
-    spTimer = 0.9;
-    cnTimer = 1.5;
-    p.y = groundY - p.h;
-    p.vy = 0;
-    p.jumps = 0;
-    p.step = 0;
-    scoreEl.textContent = '0';
-    jumpsEl.textContent = '2';
-    msg.textContent = 'READY TO DASH?';
-    menu.querySelector('button').textContent = 'START';
-    menu.style.display = 'none';
-    applyWorld();
-  }
-
-  function jump() {
-    if (!running || p.jumps >= p.max) return;
-    p.vy = p.jumps === 0 ? -590 : -540;
-    p.jumps++;
-    jumpsEl.textContent = p.max - p.jumps;
-  }
-
-  function endGame() {
-    if (!running) return;
-    running = false;
-    msg.textContent = 'GAME OVER · SCORE ' + score;
-    menu.querySelector('button').textContent = 'PLAY AGAIN';
-    menu.style.display = 'flex';
-  }
-
-  function drawWorld() {
-    var horizon = 92;
-    var center = 430;
-    var sky = ctx.createLinearGradient(0, 0, 0, groundY);
-    sky.addColorStop(0, curMap.top);
-    sky.addColorStop(1, curMap.bot);
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, c.width, c.height);
-
-    if (currentThemeId === 'space') {
-      ctx.fillStyle = 'rgba(255,255,255,.8)';
-      stars.forEach(function(star) {
-        ctx.fillRect(star.x, star.y, star.size, star.size);
+      const track = new THREE.Group();
+      scene.add(track);
+      const railMaterial = new THREE.MeshStandardMaterial({
+        color: maps.cyber.grid, emissive: maps.cyber.grid, emissiveIntensity: 1.8,
+        metalness: .5, roughness: .3
       });
-    }
-
-    ctx.fillStyle = curMap.far;
-    ctx.beginPath();
-    ctx.moveTo(0, horizon + 28);
-    for (var ridgeX = 0; ridgeX <= c.width; ridgeX += 70) {
-      ctx.lineTo(ridgeX, horizon + 8 + Math.sin(ridgeX * 0.025) * 17);
-    }
-    ctx.lineTo(c.width, groundY);
-    ctx.lineTo(0, groundY);
-    ctx.closePath();
-    ctx.fill();
-
-    for (var building = 0; building < 12; building++) {
-      var buildingWidth = 18 + (building % 4) * 8;
-      var buildingHeight = 18 + ((building * 17) % 42);
-      var buildingX = building * 78 - 20;
-      ctx.fillStyle = curMap.mid;
-      ctx.fillRect(buildingX, horizon + 30 - buildingHeight, buildingWidth, buildingHeight + 30);
-      ctx.fillStyle = curMap.grid;
-      ctx.globalAlpha = 0.45;
-      for (var windowY = horizon + 35 - buildingHeight; windowY < horizon + 25; windowY += 11) {
-        ctx.fillRect(buildingX + 5, windowY, 3, 4);
-        ctx.fillRect(buildingX + 12, windowY, 3, 4);
+      const rails = [];
+      for (const z of [-5.3, 5.3]) {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(150, .09, .12), railMaterial);
+        rail.position.set(0, .08, z);
+        rail.receiveShadow = true;
+        track.add(rail);
       }
-      ctx.globalAlpha = 1;
-    }
-
-    ctx.fillStyle = curMap.fTop;
-    ctx.beginPath();
-    ctx.moveTo(center - 15, horizon);
-    ctx.lineTo(center + 15, horizon);
-    ctx.lineTo(c.width + 70, c.height);
-    ctx.lineTo(-70, c.height);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.strokeStyle = curMap.grid;
-    ctx.globalAlpha = 0.55;
-    ctx.lineWidth = 1;
-    for (var gridLine = 0; gridLine < 12; gridLine++) {
-      var progress = (gridLine / 12 + roadScroll) % 1;
-      var gridY = horizon + Math.pow(progress, 1.65) * (c.height - horizon);
-      var halfWidth = 15 + progress * 370;
-      ctx.beginPath();
-      ctx.moveTo(center - halfWidth, gridY);
-      ctx.lineTo(center + halfWidth, gridY);
-      ctx.stroke();
-    }
-    for (var side = -1; side <= 1; side += 2) {
-      ctx.beginPath();
-      ctx.moveTo(center + side * 15, horizon);
-      ctx.lineTo(center + side * 370, c.height);
-      ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
-
-    for (var post = 0; post < 7; post++) {
-      var postProgress = (post / 7 + roadScroll * 0.7) % 1;
-      var postY = horizon + Math.pow(postProgress, 1.65) * (c.height - horizon);
-      var postSize = 3 + postProgress * 22;
-      var postOffset = 20 + postProgress * 405;
-      ctx.fillStyle = curMap.grid;
-      ctx.globalAlpha = 0.35 + postProgress * 0.5;
-      ctx.fillRect(center - postOffset - postSize, postY - postSize * 3, postSize, postSize * 3);
-      ctx.fillRect(center + postOffset, postY - postSize * 3, postSize, postSize * 3);
-      ctx.globalAlpha = 1;
-    }
-  }
-
-  function projectObject(z, lane) {
-    var depth = Math.max(0, Math.min(1, 1 - z));
-    var perspective = Math.pow(depth, 1.65);
-    return {
-      x:430 + lane * (20 + perspective * 370),
-      y:92 + perspective * (c.height - 92),
-      scale:0.18 + perspective * 0.82
-    };
-  }
-
-  function drawObstacle(obstacle) {
-    var point = projectObject(obstacle.z, obstacle.lane);
-    var width = obstacle.w * point.scale;
-    var height = obstacle.h * point.scale;
-    var x = point.x - width / 2;
-    var y = point.y - height;
-    var depth = Math.max(4, width * 0.22);
-    ctx.fillStyle = curMap.obS;
-    ctx.beginPath();
-    ctx.moveTo(x + width, y);
-    ctx.lineTo(x + width + depth, y - depth * 0.45);
-    ctx.lineTo(x + width + depth, point.y - depth * 0.45);
-    ctx.lineTo(x + width, point.y);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = curMap.obT;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x + depth, y - depth * 0.45);
-    ctx.lineTo(x + width + depth, y - depth * 0.45);
-    ctx.lineTo(x + width, y);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = curMap.ob;
-    ctx.fillRect(x, y, width, height);
-  }
-
-  function drawCoin(coin) {
-    var point = projectObject(coin.z, coin.lane);
-    var radius = 3 + point.scale * 9;
-    ctx.strokeStyle = '#ffd700';
-    ctx.lineWidth = Math.max(2, point.scale * 4);
-    ctx.beginPath();
-    ctx.ellipse(point.x, point.y - radius * 2.4, radius * 0.72, radius, 0, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-
-  function drawDinosaur() {
-    var skin = skins[curSkin] || skins.cyber;
-    var x = p.x;
-    var y = p.y;
-    var leg = Math.floor(p.step) % 2;
-    ctx.fillStyle = 'rgba(0,0,0,.35)';
-    ctx.beginPath();
-    ctx.ellipse(x + 23, groundY - 2, 27, 5, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = skin.m;
-    ctx.fillRect(x + 8, y + 23, 27, 21);
-    ctx.fillRect(x + 28, y + 10, 13, 24);
-    ctx.fillRect(x + 33, y + 5, 17, 15);
-    ctx.fillRect(x + 43, y + 13, 9, 7);
-    ctx.fillRect(x + 1, y + 27, 10, 7);
-    ctx.fillStyle = skin.s;
-    ctx.fillRect(x + 13, y + 18, 19, 6);
-    ctx.fillRect(x + 24, y + 31, 8, 8);
-    ctx.fillStyle = skin.e;
-    ctx.fillRect(x + 43, y + 8, 3, 3);
-    ctx.fillStyle = skin.m;
-    ctx.fillRect(x + 11, y + 42, 9, leg ? 13 : 7);
-    ctx.fillRect(x + 28, y + 42, 9, leg ? 7 : 13);
-    ctx.fillStyle = skin.s;
-    ctx.fillRect(x + 8, y + 52, 13, 3);
-    ctx.fillRect(x + 26, y + 52, 13, 3);
-  }
-
-  function update(delta) {
-    var dt = Math.min(delta / 1000, 0.04);
-    if (!running) return;
-
-    var travelSpeed = 280 * spdMult;
-    distance += travelSpeed * dt;
-    score = Math.floor(distance / 8);
-    scoreEl.textContent = score;
-    if (score > best) {
-      best = score;
-      bestEl.textContent = best;
-      localStorage.setItem('cr3d_best', best);
-    }
-    applyWorld();
-    roadScroll = (roadScroll + dt * spdMult * 0.85) % 1;
-
-    p.step += dt * 12;
-    p.vy += curMap.g * 1800 * dt;
-    p.y += p.vy * dt;
-    if (p.y >= groundY - p.h) {
-      p.y = groundY - p.h;
-      p.vy = 0;
-      p.jumps = 0;
-      jumpsEl.textContent = '2';
-    }
-
-    spTimer -= dt;
-    if (spTimer <= 0) {
-      obs.push({ z:1, lane:-0.83, w:42 + Math.random() * 12, h:42 + Math.random() * 25 });
-      spTimer = 1.25 + Math.random() * 0.65;
-    }
-    cnTimer -= dt;
-    if (cnTimer <= 0) {
-      coinList.push({ z:1, lane:-0.83 });
-      cnTimer = 1.5 + Math.random() * 1.4;
-    }
-
-    obs.forEach(function(obstacle) {
-      obstacle.z -= dt * (0.42 + spdMult * 0.11);
-      if (running && !noclip && obstacle.z < 0.075 && obstacle.z > -0.06 &&
-          p.y > groundY - p.h - 24) {
-        endGame();
+      for (let i = 0; i < 20; i++) {
+        const dash = new THREE.Mesh(
+          new THREE.BoxGeometry(1.4, .035, .12),
+          new THREE.MeshBasicMaterial({ color: maps.cyber.grid, transparent: true, opacity: .7 })
+        );
+        dash.position.set(-15 + i * 4.3, .035, 0);
+        track.add(dash);
+        rails.push(dash);
       }
-    });
-    obs = obs.filter(function(obstacle) { return obstacle.z > -0.12; });
-    coinList.forEach(function(coin) {
-      coin.z -= dt * (0.42 + spdMult * 0.11);
-      if (coin.z < 0.09 && coin.z > -0.04) {
-        coins++;
-        coinsEl.textContent = coins;
-        localStorage.setItem('cr3d_coins', coins);
-        coin.z = -1;
+
+      const box = (parent, size, color, position, options) => {
+        const opts = options || {};
+        const material = new THREE.MeshStandardMaterial({
+          color,
+          emissive: opts.emissive || 0x000000,
+          emissiveIntensity: opts.emissiveIntensity || 0,
+          roughness: opts.roughness === undefined ? .62 : opts.roughness,
+          metalness: opts.metalness === undefined ? .18 : opts.metalness
+        });
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(size[0], size[1], size[2]), material);
+        mesh.position.set(position[0], position[1], position[2]);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        parent.add(mesh);
+        return mesh;
+      };
+
+      const rex = new THREE.Group();
+      rex.position.set(-5.4, 0, 0);
+      scene.add(rex);
+      const rexParts = new THREE.Group();
+      rex.add(rexParts);
+      const rexMaterial = new THREE.MeshStandardMaterial({
+        color: 0x42ebdf, emissive: 0x075c65, emissiveIntensity: .65,
+        roughness: .38, metalness: .36
+      });
+      const rexDark = new THREE.MeshStandardMaterial({ color: 0x126b78, emissive: 0x04252b, emissiveIntensity: .25, roughness: .48 });
+      const rexEye = new THREE.MeshStandardMaterial({ color: 0xfff0a3, emissive: 0xff7a37, emissiveIntensity: 1.8 });
+
+      function rexBlock(size, position, material) {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(size[0], size[1], size[2]), material);
+        mesh.position.set(position[0], position[1], position[2]);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        rexParts.add(mesh);
+        return mesh;
       }
-    });
-    coinList = coinList.filter(function(coin) { return coin.z > -0.12; });
-  }
 
-  function draw() {
-    drawWorld();
-    coinList.slice().reverse().forEach(drawCoin);
-    obs.slice().reverse().forEach(drawObstacle);
-    drawDinosaur();
-  }
+      rexBlock([1.25, .92, .78], [0, 1.12, 0], rexMaterial);
+      rexBlock([.65, 1.02, .65], [.52, 1.68, 0], rexMaterial);
+      rexBlock([.76, .53, .68], [1.01, 2.05, 0], rexMaterial);
+      rexBlock([.68, .25, .65], [1.47, 1.89, 0], rexMaterial);
+      rexBlock([.9, .34, .58], [-.91, 1.16, 0], rexMaterial);
+      rexBlock([.2, .22, .45], [.5, 1.36, -.31], rexDark);
+      rexBlock([.2, .22, .45], [.5, 1.36, .31], rexDark);
+      rexBlock([.12, .12, .09], [1.16, 2.22, -.35], rexEye);
+      rexBlock([.12, .12, .09], [1.16, 2.22, .35], rexEye);
+      rexBlock([.56, .13, .52], [.03, 1.61, 0], rexDark);
 
-  function frame(timestamp) {
-    var delta = lastFrame ? timestamp - lastFrame : 16;
-    lastFrame = timestamp;
-    update(delta);
-    draw();
-    requestAnimationFrame(frame);
-  }
+      const legs = [];
+      for (const z of [-.24, .24]) {
+        const leg = new THREE.Group();
+        leg.position.set(-.12, .79, z);
+        rexParts.add(leg);
+        const thigh = new THREE.Mesh(new THREE.BoxGeometry(.4, .64, .34), rexMaterial);
+        thigh.position.set(0, -.2, 0);
+        thigh.castShadow = true;
+        leg.add(thigh);
+        const foot = new THREE.Mesh(new THREE.BoxGeometry(.56, .17, .4), rexMaterial);
+        foot.position.set(.1, -.51, .01);
+        foot.castShadow = true;
+        leg.add(foot);
+        legs.push(leg);
+      }
 
-  c.addEventListener('pointerdown', jump);
-  document.addEventListener('keydown', function(event) {
-    if (event.code === 'Space' || event.code === 'ArrowUp' || event.code === 'KeyW') {
-      event.preventDefault();
-      jump();
-    }
-  });
-  renderShop();
-  applyWorld();
-  requestAnimationFrame(frame);
-</script>
+      const shadow = new THREE.Mesh(
+        new THREE.CircleGeometry(.88, 28),
+        new THREE.MeshBasicMaterial({ color: 0x03050c, transparent: true, opacity: .42, depthWrite: false })
+      );
+      shadow.rotation.x = -Math.PI / 2;
+      shadow.position.set(-5.4, .025, 0);
+      scene.add(shadow);
+
+      function disposeAndRemove(parent, child) {
+        parent.remove(child);
+        child.traverse((node) => {
+          if (node.geometry) node.geometry.dispose();
+          if (node.material) {
+            if (Array.isArray(node.material)) node.material.forEach((material) => material.dispose());
+            else node.material.dispose();
+          }
+        });
+      }
+
+      function clearGroup(group) {
+        while (group.children.length) {
+          disposeAndRemove(group, group.children[group.children.length - 1]);
+        }
+      }
+
+      function addMountain(map, x, z, scale, color, rotation) {
+        const geometry = new THREE.ConeGeometry(1, 1, map === "desert" ? 5 : 6, 1);
+        const material = new THREE.MeshStandardMaterial({
+          color, flatShading: true, roughness: .95,
+          emissive: map === "volcano" ? 0x250700 : 0x000000,
+          emissiveIntensity: map === "volcano" ? .55 : 0
+        });
+        const mountain = new THREE.Mesh(geometry, material);
+        mountain.scale.set(scale * 1.45, scale, scale * .75);
+        mountain.position.set(x, scale * .49 - .1, z);
+        mountain.rotation.y = rotation;
+        mountain.castShadow = true;
+        world.add(mountain);
+        if (map === "volcano" && scale > 3) {
+          const lava = new THREE.Mesh(
+            new THREE.BoxGeometry(.12, scale * .52, .12),
+            new THREE.MeshBasicMaterial({ color: 0xff5426 })
+          );
+          lava.position.set(x + scale * .16, scale * .46, z + .55);
+          lava.rotation.z = -.3;
+          world.add(lava);
+        }
+      }
+
+      function setMap(id) {
+        if (!maps[id]) return;
+        selectedMap = id;
+        const palette = maps[id];
+        document.documentElement.style.setProperty("--accent", palette.accent);
+        document.documentElement.style.setProperty("--accent-rgb", palette.accentRgb);
+        mapSelect.value = id;
+        document.querySelectorAll(".map-card").forEach((button) => {
+          button.setAttribute("aria-pressed", String(button.dataset.map === id));
+        });
+
+        scene.background = new THREE.Color(palette.sky);
+        scene.fog = new THREE.Fog(palette.fog, 30, 95);
+        groundMaterial.color.setHex(palette.ground);
+        grid.material.color.setHex(palette.grid);
+        grid.material.opacity = id === "space" ? .48 : .34;
+        railMaterial.color.setHex(palette.grid);
+        railMaterial.emissive.setHex(palette.grid);
+        rails.forEach((dash) => dash.material.color.setHex(palette.grid));
+        clearGroup(world);
+
+        for (let i = 0; i < 15; i++) {
+          const x = -44 + i * 6.3;
+          const scale = 3.5 + ((i * 13) % 7);
+          addMountain(id, x, -11 - (i % 3) * 2, scale, i % 2 ? palette.mountain : palette.far, i * .73);
+        }
+
+        if (id === "cyber") {
+          for (let i = 0; i < 25; i++) {
+            const height = 1.2 + ((i * 17) % 7) * .55;
+            const width = 1.1 + (i % 3) * .38;
+            const building = box(world, [width, height, .85], palette.building,
+              [-39 + i * 3.3, height / 2 - .05, -8.7 - (i % 2) * 1.5], { roughness: .82 });
+            building.material.emissive.setHex(i % 4 === 0 ? palette.glow : palette.grid);
+            building.material.emissiveIntensity = i % 4 === 0 ? .12 : .08;
+            for (let wy = .35; wy < height - .2; wy += .45) {
+              box(world, [.09, .12, .035], palette.grid, [
+                building.position.x + (i % 2 ? .22 : -.22), wy, building.position.z + .45
+              ], { emissive: palette.grid, emissiveIntensity: .8, roughness: .35 });
+            }
+          }
+        } else if (id === "desert") {
+          for (let i = 0; i < 7; i++) {
+            const cactus = new THREE.Group();
+            cactus.position.set(-34 + i * 11, 0, -4.4 - (i % 2) * 2);
+            box(cactus, [.3, 1.55, .28], 0x58a968, [0, .78, 0]);
+            box(cactus, [.75, .24, .25], 0x58a968, [.2, .93, 0]);
+            box(cactus, [.24, .78, .25], 0x58a968, [.45, 1.37, 0]);
+            world.add(cactus);
+          }
+        } else if (id === "space") {
+          for (let i = 0; i < 18; i++) {
+            const star = new THREE.Mesh(
+              new THREE.SphereGeometry(.045 + (i % 3) * .025, 6, 5),
+              new THREE.MeshBasicMaterial({ color: i % 3 ? 0x9ccfff : 0xffcaf2 })
+            );
+            star.position.set(-38 + ((i * 29) % 76), 3 + ((i * 11) % 13), -12 - (i % 4) * 3);
+            world.add(star);
+          }
+          for (const [x, y, z, radius, color] of [
+            [-13, 9, -18, 2.2, 0x7358c8], [19, 11, -21, 3.2, 0x315e9d], [34, 5, -17, 1.5, 0x965184]
+          ]) {
+            const planet = new THREE.Mesh(
+              new THREE.SphereGeometry(radius, 16, 12),
+              new THREE.MeshStandardMaterial({ color, roughness: .85, emissive: color, emissiveIntensity: .12 })
+            );
+            planet.position.set(x, y, z);
+            world.add(planet);
+          }
+        }
+      }
+
+      function makeCactus() {
+        const group = new THREE.Group();
+        const material = new THREE.MeshStandardMaterial({ color: 0x8af28c, roughness: .7, emissive: 0x163a17, emissiveIntensity: .38 });
+        const add = (size, pos) => {
+          const mesh = new THREE.Mesh(new THREE.BoxGeometry(size[0], size[1], size[2]), material);
+          mesh.position.set(pos[0], pos[1], pos[2]);
+          mesh.castShadow = true;
+          group.add(mesh);
+        };
+        add([.54, 1.3, .62], [0, .65, 0]);
+        add([.31, .55, .38], [.42, .65, 0]);
+        add([.28, .82, .38], [.55, 1.18, 0]);
+        add([.3, .45, .38], [-.4, .55, 0]);
+        add([.28, .73, .38], [-.52, 1.07, 0]);
+        const glow = new THREE.Mesh(
+          new THREE.BoxGeometry(.07, .22, .65),
+          new THREE.MeshBasicMaterial({ color: maps[selectedMap].glow })
+        );
+        glow.position.set(-.02, .75, .32);
+        group.add(glow);
+        group.userData.width = 1.2;
+        group.userData.height = 1.75;
+        return group;
+      }
+
+      function makeSpikes() {
+        const group = new THREE.Group();
+        const color = maps[selectedMap].glow;
+        const material = new THREE.MeshStandardMaterial({
+          color, emissive: color, emissiveIntensity: .62, flatShading: true, metalness: .25, roughness: .45
+        });
+        for (let i = 0; i < 3; i++) {
+          const spike = new THREE.Mesh(new THREE.ConeGeometry(.37, 1.22, 4), material);
+          spike.position.set((i - 1) * .52, .61, 0);
+          spike.rotation.z = (i - 1) * -.09;
+          spike.castShadow = true;
+          group.add(spike);
+        }
+        group.userData.width = 1.7;
+        group.userData.height = 1.25;
+        return group;
+      }
+
+      function spawnObstacle() {
+        const obstacle = Math.random() > .35 ? makeCactus() : makeSpikes();
+        obstacle.position.set(14, 0, (Math.random() - .5) * 2.7);
+        obstacle.userData.kind = "obstacle";
+        obstacleLayer.add(obstacle);
+      }
+
+      function spawnShard() {
+        const shard = new THREE.Group();
+        const gem = new THREE.Mesh(
+          new THREE.OctahedronGeometry(.34, 0),
+          new THREE.MeshStandardMaterial({ color: 0xffd96b, emissive: 0xffa525, emissiveIntensity: 1.35, metalness: .42, roughness: .24 })
+        );
+        gem.castShadow = true;
+        shard.add(gem);
+        const halo = new THREE.Mesh(
+          new THREE.TorusGeometry(.45, .025, 5, 20),
+          new THREE.MeshBasicMaterial({ color: 0xffdf83 })
+        );
+        shard.add(halo);
+        shard.position.set(14, 1.35 + Math.random() * .8, (Math.random() - .5) * 1.8);
+        shard.userData.kind = "shard";
+        shardLayer.add(shard);
+      }
+
+      function updateJumps() {
+        jumpsDisplay.textContent = (2 - jumpCount) + " / 2";
+      }
+
+      function jump() {
+        if (!running || jumpCount >= 2) return;
+        velocityY = jumpCount === 0 ? 9.5 : 8.7;
+        jumpCount++;
+        updateJumps();
+        rexParts.rotation.z = -.05;
+      }
+
+      function startGame() {
+        running = true;
+        score = 0;
+        elapsed = 0;
+        spawnClock = .8;
+        shardClock = 1.5;
+        jumpCount = 0;
+        velocityY = 0;
+        rex.position.y = 0;
+        clearGroup(obstacleLayer);
+        clearGroup(shardLayer);
+        scoreDisplay.textContent = "00000";
+        updateJumps();
+        overlay.hidden = true;
+        canvas.focus({ preventScroll: true });
+      }
+
+      function endGame() {
+        if (!running) return;
+        running = false;
+        menuKicker.textContent = "RUN COMPLETE // " + maps[selectedMap].name.toUpperCase();
+        menuTitle.innerHTML = "RUN<br>ENDED";
+        menuDescription.textContent = "Score " + score.toLocaleString() + " · Best " + best.toLocaleString() + ". Ready for another run?";
+        playButton.textContent = "RUN AGAIN";
+        overlay.hidden = false;
+      }
+
+      function animate(delta) {
+        const dt = Math.min(delta, .04);
+        if (running) {
+          elapsed += dt;
+          score = Math.floor(elapsed * 12);
+          scoreDisplay.textContent = String(score).padStart(5, "0");
+          if (score > best) {
+            best = score;
+            bestDisplay.textContent = String(best).padStart(5, "0");
+            localStorage.setItem("cyberRexBest", String(best));
+          }
+
+          velocityY -= 25 * dt;
+          rex.position.y += velocityY * dt;
+          if (rex.position.y <= 0) {
+            rex.position.y = 0;
+            velocityY = 0;
+            jumpCount = 0;
+            updateJumps();
+          }
+
+          const speed = 8.7 + Math.min(elapsed * .09, 5);
+          rexStep += dt * (rex.position.y > .05 ? 3 : 12);
+          legs[0].rotation.z = rex.position.y > .05 ? -.45 : Math.sin(rexStep) * .47;
+          legs[1].rotation.z = rex.position.y > .05 ? .35 : Math.sin(rexStep + Math.PI) * .47;
+          rexParts.rotation.z = rex.position.y > .05 ? -.035 : Math.sin(rexStep * 2) * .012;
+          shadow.scale.setScalar(Math.max(.58, 1 - rex.position.y * .13));
+          shadow.material.opacity = Math.max(.12, .42 - rex.position.y * .12);
+
+          spawnClock -= dt;
+          if (spawnClock <= 0) {
+            spawnObstacle();
+            spawnClock = Math.max(1.05, 1.72 - Math.min(elapsed * .007, .42)) + Math.random() * .62;
+          }
+          shardClock -= dt;
+          if (shardClock <= 0) {
+            spawnShard();
+            shardClock = 2.2 + Math.random() * 1.2;
+          }
+
+          obstacleLayer.children.slice().forEach((obstacle) => {
+            obstacle.position.x -= speed * dt;
+            obstacle.rotation.y += dt * .35;
+            if (obstacle.position.x < rex.position.x + 1.2 && obstacle.position.x > rex.position.x - 1.05 &&
+                rex.position.y < obstacle.userData.height - .3) {
+              endGame();
+            }
+            if (obstacle.position.x < -18) disposeAndRemove(obstacleLayer, obstacle);
+          });
+
+          shardLayer.children.slice().forEach((shard) => {
+            shard.position.x -= speed * dt;
+            shard.rotation.y += dt * 2.6;
+            shard.rotation.x += dt * 1.2;
+            if (!shard.userData.collected &&
+                Math.abs(shard.position.x - rex.position.x) < .85 &&
+                Math.abs(shard.position.y - (rex.position.y + 1.35)) < 1.1) {
+              shard.userData.collected = true;
+              shards++;
+              coinsDisplay.textContent = String(shards);
+              localStorage.setItem("cyberRexShards", String(shards));
+              disposeAndRemove(shardLayer, shard);
+            }
+            if (shard.position.x < -18) disposeAndRemove(shardLayer, shard);
+          });
+
+          rails.forEach((dash) => {
+            dash.position.x -= speed * dt;
+            if (dash.position.x < -17) dash.position.x += 86;
+          });
+        }
+        renderer.render(scene, camera);
+      }
+
+      function frame(time) {
+        const dt = lastTime ? Math.min((time - lastTime) / 1000, .04) : 1 / 60;
+        lastTime = time;
+        animate(dt);
+        requestAnimationFrame(frame);
+      }
+
+      function resize() {
+        const width = Math.max(stage.clientWidth, 1);
+        const height = Math.max(stage.clientHeight, 1);
+        renderer.setSize(width, height, false);
+        camera.aspect = width / height;
+        camera.position.y = width < 660 ? 6.6 : 5.6;
+        camera.position.z = width < 660 ? 21 : 18;
+        camera.lookAt(0, 1.4, 0);
+        camera.updateProjectionMatrix();
+      }
+
+      mapSelect.addEventListener("change", (event) => setMap(event.target.value));
+      document.querySelectorAll(".map-card").forEach((button) => {
+        button.addEventListener("click", () => setMap(button.dataset.map));
+      });
+      playButton.addEventListener("click", startGame);
+      canvas.addEventListener("pointerdown", (event) => {
+        event.preventDefault();
+        jump();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.code === "Space" || event.code === "ArrowUp" || event.code === "KeyW") {
+          event.preventDefault();
+          jump();
+        }
+      });
+      window.addEventListener("resize", resize);
+
+      setMap(selectedMap);
+      resize();
+      requestAnimationFrame(frame);
+    })();
+  </script>
 </body>
 </html>
-
