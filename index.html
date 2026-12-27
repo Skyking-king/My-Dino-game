@@ -116,6 +116,60 @@
     .stat-value { font-size: 1.05rem; font-weight: 900; font-variant-numeric: tabular-nums; }
     .stat.coins .stat-value { color: #ffd76b; }
     .stat.jumps .stat-value { color: var(--accent); }
+    .stat.combo .stat-value { color: #ff78d0; }
+    .stat.power .stat-value { color: #a5ffce; font-size: .82rem; }
+
+    .sound-toggle, .control-button {
+      padding: 8px 11px;
+      border: 1px solid rgba(var(--accent-rgb), .35);
+      border-radius: 8px;
+      color: #eef7ff;
+      background: rgba(15, 21, 39, .86);
+      cursor: pointer;
+      font-size: .72rem;
+      font-weight: 850;
+      letter-spacing: .04em;
+    }
+
+    .arcade-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      margin: 0 0 12px;
+      padding: 9px 12px;
+      border: 1px solid rgba(255,255,255,.09);
+      border-radius: 9px;
+      background: rgba(15, 21, 39, .72);
+      color: var(--muted);
+      font-size: .7rem;
+      font-weight: 800;
+    }
+
+    .arcade-controls label { display: flex; align-items: center; gap: 7px; }
+    .arcade-controls select { min-width: 118px; padding: 6px 25px 6px 8px; font-size: .72rem; }
+    .arcade-controls input[type="range"] { width: 100px; accent-color: var(--accent); }
+    .arcade-controls input[type="checkbox"] { accent-color: var(--accent); }
+
+    .missions {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 12px 0 0;
+    }
+
+    .mission {
+      padding: 9px 11px;
+      border: 1px solid rgba(255,255,255,.09);
+      border-radius: 8px;
+      background: rgba(15, 21, 39, .72);
+      color: #d7dced;
+      font-size: .68rem;
+      line-height: 1.4;
+    }
+
+    .mission strong { display: block; color: var(--accent); font-size: .63rem; letter-spacing: .08em; }
+    .mission.complete { border-color: rgba(97,245,232,.5); background: rgba(var(--accent-rgb),.1); }
 
     .stage {
       position: relative;
@@ -242,6 +296,9 @@
       .menu-card p { font-size: .78rem; }
       .map-card { min-height: 52px; font-size: .58rem; }
       .below { font-size: .65rem; }
+      .arcade-controls { gap: 8px 12px; }
+      .missions { grid-template-columns: 1fr; gap: 6px; }
+      .mission { padding: 7px 9px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -272,6 +329,24 @@
       <div class="stat"><span class="stat-label">BEST</span><span class="stat-value" id="best">00000</span></div>
       <div class="stat coins"><span class="stat-label">SHARDS</span><span class="stat-value" id="coins">0</span></div>
       <div class="stat jumps"><span class="stat-label">JUMPS</span><span class="stat-value" id="jumps">2 / 2</span></div>
+      <div class="stat combo"><span class="stat-label">COMBO</span><span class="stat-value" id="combo">x1</span></div>
+      <div class="stat power"><span class="stat-label">POWER</span><span class="stat-value" id="power-status">—</span></div>
+      <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false">♫ SOUND ON</button>
+    </section>
+
+    <section class="arcade-controls" aria-label="Arcade options">
+      <label for="character-select">Character
+        <select id="character-select" aria-label="Choose a character skin">
+          <option value="rex">Cyber Rex</option>
+          <option value="plasma">Plasma Rex · 25 shards</option>
+          <option value="ember">Ember Rex · 25 shards</option>
+        </select>
+      </label>
+      <button class="control-button" id="character-action" type="button">EQUIP</button>
+      <label for="speed-slider">Speed <span id="speed-value">100%</span>
+        <input id="speed-slider" type="range" min="75" max="130" value="100" aria-label="Game speed">
+      </label>
+      <label for="noclip-toggle"><input id="noclip-toggle" type="checkbox"> Noclip</label>
     </section>
 
     <section class="stage" aria-label="CYBER REX 3D game">
@@ -292,6 +367,12 @@
           <p class="controls">SPACEBAR OR CLICK TO JUMP · DOUBLE JUMP ENABLED</p>
         </div>
       </div>
+    </section>
+
+    <section class="missions" aria-label="Run missions">
+      <div class="mission" id="mission-shards"><strong>MISSION 01 · +10 SHARDS</strong><span>Collect 10 shards in 1 run · 0 / 10</span></div>
+      <div class="mission" id="mission-double"><strong>MISSION 02 · +10 SHARDS</strong><span>Double jump 15 times · 0 / 15</span></div>
+      <div class="mission" id="mission-score"><strong>MISSION 03 · +10 SHARDS</strong><span>Score 400 points · 0 / 400</span></div>
     </section>
 
     <div class="below">
@@ -317,6 +398,14 @@
       const bestDisplay = document.getElementById("best");
       const coinsDisplay = document.getElementById("coins");
       const jumpsDisplay = document.getElementById("jumps");
+      const comboDisplay = document.getElementById("combo");
+      const powerDisplay = document.getElementById("power-status");
+      const soundToggle = document.getElementById("sound-toggle");
+      const characterSelect = document.getElementById("character-select");
+      const characterAction = document.getElementById("character-action");
+      const speedSlider = document.getElementById("speed-slider");
+      const speedValue = document.getElementById("speed-value");
+      const noclipToggle = document.getElementById("noclip-toggle");
 
       if (typeof THREE === "undefined") {
         menuKicker.textContent = "3D ENGINE UNAVAILABLE";
@@ -337,9 +426,9 @@
           mountain: 0x64251e, far: 0x421a1b, building: 0x57251e, glow: 0xffcc56
         },
         desert: {
-          name: "Desert", sky: 0x49294b, fog: 0x49294b, ground: 0x302038,
-          grid: 0xff70bc, accent: "#ff70bc", accentRgb: "255, 112, 188",
-          mountain: 0x8a4567, far: 0x623453, building: 0x774265, glow: 0xffc66b
+          name: "Desert", sky: 0x9bc9e4, fog: 0xd5b99c, ground: 0xc99b70,
+          grid: 0xe7bd8c, accent: "#ffc66b", accentRgb: "255, 198, 107",
+          mountain: 0x9c5e43, far: 0xc17c59, building: 0x774265, glow: 0xffc66b
         },
         space: {
           name: "Space", sky: 0x090d27, fog: 0x090d27, ground: 0x10172e,
@@ -362,6 +451,32 @@
       let lastTime = 0;
       let dustClock = 0;
       let cameraShake = 0;
+      let combo = 1;
+      let comboChain = 0;
+      let lastShardTime = -10;
+      let bonusScore = 0;
+      let runShardCount = 0;
+      let runDoubleJumps = 0;
+      let missionClaims = [false, false, false];
+      let magnetTime = 0;
+      let shieldReady = false;
+      let powerupClock = 8;
+      let audioContext = null;
+      let muted = localStorage.getItem("cyberRexMuted") === "true";
+      let selectedSkin = localStorage.getItem("cyberRexSkin") || "rex";
+      let ownedSkins = ["rex"];
+      try {
+        const savedSkins = JSON.parse(localStorage.getItem("cyberRexOwnedSkins") || "[]");
+        if (Array.isArray(savedSkins)) ownedSkins = Array.from(new Set(["rex", ...savedSkins]));
+      } catch (error) {
+        console.warn("Could not read saved character skins.", error);
+      }
+
+      const skins = {
+        rex: { color: 0xffb52e, emissive: 0x392000, plate: 0x527b3f },
+        plasma: { color: 0x55dff2, emissive: 0x064854, plate: 0x197e96 },
+        ember: { color: 0xf06b42, emissive: 0x4b1409, plate: 0x763c39 }
+      };
 
       bestDisplay.textContent = String(best).padStart(5, "0");
       coinsDisplay.textContent = String(shards);
@@ -401,8 +516,9 @@
       const world = new THREE.Group();
       const obstacleLayer = new THREE.Group();
       const shardLayer = new THREE.Group();
+      const powerupLayer = new THREE.Group();
       const dustLayer = new THREE.Group();
-      scene.add(world, obstacleLayer, shardLayer, dustLayer);
+      scene.add(world, obstacleLayer, shardLayer, powerupLayer, dustLayer);
 
       const groundMaterial = new THREE.MeshStandardMaterial({ color: maps.cyber.ground, roughness: .8, metalness: .18 });
       const ground = new THREE.Mesh(new THREE.PlaneGeometry(150, 42), groundMaterial);
@@ -463,15 +579,18 @@
       const rexParts = new THREE.Group();
       rex.add(rexParts);
       const rexMaterial = new THREE.MeshStandardMaterial({
-        color: 0x42ebdf, emissive: 0x075c65, emissiveIntensity: .65,
-        roughness: .38, metalness: .36
+        color: skins.rex.color, emissive: skins.rex.emissive, emissiveIntensity: .08,
+        roughness: .55, metalness: .02
       });
-      const rexDark = new THREE.MeshStandardMaterial({ color: 0x126b78, emissive: 0x04252b, emissiveIntensity: .25, roughness: .48 });
-      const rexEye = new THREE.MeshStandardMaterial({ color: 0xfff0a3, emissive: 0xff7a37, emissiveIntensity: 1.8 });
+      const rexDark = new THREE.MeshStandardMaterial({ color: 0xffdca0, roughness: .82 });
+      const rexEye = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .3 });
+      const rexPupil = new THREE.MeshStandardMaterial({ color: 0x10121b, roughness: .2 });
+      const rexPlate = new THREE.MeshStandardMaterial({ color: skins.rex.plate, roughness: .68 });
+      const rexMouth = new THREE.MeshStandardMaterial({ color: 0x722b36, roughness: .85 });
       const rexTail = new THREE.Group();
       rexTail.position.set(-.83, 1.18, 0);
       rexParts.add(rexTail);
-      const tailBase = new THREE.Mesh(new THREE.CylinderGeometry(.19, .29, .82, 9), rexMaterial);
+      const tailBase = new THREE.Mesh(new THREE.CylinderGeometry(.12, .31, .96, 12), rexMaterial);
       tailBase.rotation.z = Math.PI / 2;
       tailBase.position.x = -.35;
       tailBase.castShadow = true;
@@ -479,11 +598,21 @@
       const tailTip = new THREE.Group();
       tailTip.position.x = -.72;
       rexTail.add(tailTip);
-      const tailEnd = new THREE.Mesh(new THREE.ConeGeometry(.19, .82, 9), rexMaterial);
+      const tailEnd = new THREE.Mesh(new THREE.ConeGeometry(.24, .86, 12), rexMaterial);
       tailEnd.rotation.z = Math.PI / 2;
       tailEnd.position.x = -.34;
       tailEnd.castShadow = true;
       tailTip.add(tailEnd);
+
+      function rexShape(geometry, position, material, scale) {
+        const mesh = new THREE.Mesh(geometry, material);
+        mesh.position.set(position[0], position[1], position[2]);
+        if (scale) mesh.scale.set(scale[0], scale[1], scale[2]);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        rexParts.add(mesh);
+        return mesh;
+      }
 
       function rexBlock(size, position, material) {
         const mesh = new THREE.Mesh(new THREE.BoxGeometry(size[0], size[1], size[2]), material);
@@ -494,32 +623,59 @@
         return mesh;
       }
 
-      rexBlock([1.25, .92, .78], [0, 1.12, 0], rexMaterial);
-      rexBlock([.65, 1.02, .65], [.52, 1.68, 0], rexMaterial);
-      rexBlock([.76, .53, .68], [1.01, 2.05, 0], rexMaterial);
-      rexBlock([.68, .25, .65], [1.47, 1.89, 0], rexMaterial);
-      rexBlock([.9, .34, .58], [-.91, 1.16, 0], rexMaterial);
-      rexBlock([.2, .22, .45], [.5, 1.36, -.31], rexDark);
-      rexBlock([.2, .22, .45], [.5, 1.36, .31], rexDark);
-      rexBlock([.12, .12, .09], [1.16, 2.22, -.35], rexEye);
-      rexBlock([.12, .12, .09], [1.16, 2.22, .35], rexEye);
-      rexBlock([.56, .13, .52], [.03, 1.61, 0], rexDark);
+      rexShape(new THREE.SphereGeometry(1, 18, 14), [0, 1.18, 0], rexMaterial, [.82, .72, .62]);
+      rexShape(new THREE.SphereGeometry(.73, 18, 14), [.65, 1.78, 0], rexMaterial, [.7, .78, .62]);
+      rexShape(new THREE.SphereGeometry(.58, 18, 12), [1.13, 1.68, 0], rexMaterial, [.78, .43, .58]);
+      rexShape(new THREE.SphereGeometry(.62, 16, 12), [.05, 1.06, 0], rexDark, [.59, .66, .52]);
+      rexShape(new THREE.SphereGeometry(.45, 14, 10), [1.09, 1.38, 0], rexMouth, [.7, .16, .44]);
+
+      for (const side of [-1, 1]) {
+        rexShape(new THREE.SphereGeometry(.22, 12, 10), [.76, 2.13, side * .43], rexEye, [1, 1.1, .72]);
+        rexShape(new THREE.SphereGeometry(.105, 10, 8), [.83, 2.12, side * .55], rexPupil, [1, 1, .75]);
+        rexShape(new THREE.SphereGeometry(.045, 8, 6), [.86, 2.18, side * .59], rexEye, [.8, .8, .6]);
+      }
+      for (let i = 0; i < 7; i++) {
+        const tooth = new THREE.Mesh(new THREE.ConeGeometry(.075, .19, 7), rexEye);
+        tooth.position.set(.82 + i * .12, 1.42, i % 2 ? .34 : -.34);
+        tooth.rotation.z = Math.PI;
+        tooth.castShadow = true;
+        rexParts.add(tooth);
+      }
+      for (let i = 0; i < 6; i++) {
+        const plate = new THREE.Mesh(new THREE.ConeGeometry(.19 - i * .012, .35 - i * .025, 7), rexPlate);
+        plate.position.set(-.7 + i * .34, 1.91 - Math.abs(i - 3) * .1, 0);
+        plate.rotation.z = -.18;
+        plate.castShadow = true;
+        rexParts.add(plate);
+      }
 
       const legs = [];
       for (const z of [-.24, .24]) {
         const leg = new THREE.Group();
-        leg.position.set(-.12, .79, z);
+        leg.position.set(-.12, .78, z);
         rexParts.add(leg);
-        const thigh = new THREE.Mesh(new THREE.BoxGeometry(.4, .64, .34), rexMaterial);
-        thigh.position.set(0, -.2, 0);
+        const thigh = new THREE.Mesh(new THREE.SphereGeometry(.34, 12, 10), rexMaterial);
+        thigh.scale.set(.9, 1.05, .9);
+        thigh.position.set(0, -.12, 0);
         thigh.castShadow = true;
         leg.add(thigh);
-        const foot = new THREE.Mesh(new THREE.BoxGeometry(.56, .17, .4), rexMaterial);
-        foot.position.set(.1, -.51, .01);
+        const foot = new THREE.Mesh(new THREE.SphereGeometry(.32, 12, 9), rexMaterial);
+        foot.scale.set(1.35, .43, 1.05);
+        foot.position.set(.16, -.43, .01);
         foot.castShadow = true;
         leg.add(foot);
         legs.push(leg);
       }
+      rexShape(new THREE.SphereGeometry(.23, 12, 9), [.58, 1.35, -.52], rexMaterial, [.72, 1, .72]);
+      rexShape(new THREE.SphereGeometry(.23, 12, 9), [.58, 1.35, .52], rexMaterial, [.72, 1, .72]);
+
+      const shieldDome = new THREE.Mesh(
+        new THREE.SphereGeometry(1.65, 20, 16),
+        new THREE.MeshBasicMaterial({ color: 0x72f7ff, transparent: true, opacity: .2, wireframe: true, depthWrite: false })
+      );
+      shieldDome.position.set(.1, 1.15, 0);
+      shieldDome.visible = false;
+      rex.add(shieldDome);
 
       const shadow = new THREE.Mesh(
         new THREE.CircleGeometry(.88, 28),
@@ -585,7 +741,10 @@
         scene.fog = new THREE.Fog(palette.fog, 30, 95);
         groundMaterial.color.setHex(palette.ground);
         grid.material.color.setHex(palette.grid);
-        grid.material.opacity = id === "space" ? .48 : .34;
+        grid.material.opacity = id === "desert" ? .08 : id === "space" ? .48 : .34;
+        keyLight.color.setHex(id === "desert" ? 0xffe2b9 : 0xffffff);
+        fillLight.color.setHex(id === "desert" ? 0xffbd70 : 0x43dfe0);
+        fillLight.intensity = id === "desert" ? 4 : 7;
         railMaterial.color.setHex(palette.grid);
         railMaterial.emissive.setHex(palette.grid);
         rails.forEach((dash) => dash.material.color.setHex(palette.grid));
@@ -613,12 +772,55 @@
           }
         } else if (id === "desert") {
           for (let i = 0; i < 7; i++) {
+            const rock = box(world, [1.5 + (i % 3) * .55, 2.4 + (i % 2) * 1.4, .9],
+              i % 2 ? 0x8c4d37 : 0xa95f40,
+              [-33 + i * 10.8, 1.1 + (i % 2) * .35, -7.4 - (i % 3) * 1.2], { roughness: .96 });
+            rock.rotation.y = (i % 2) * .18;
+            rock.rotation.z = (i % 3 - 1) * .04;
+          }
+          for (let i = 0; i < 3; i++) {
+            const palm = new THREE.Group();
+            palm.position.set(-31 + i * 31, 0, -6.8 - (i % 2) * 2);
+            const trunk = new THREE.Mesh(
+              new THREE.CylinderGeometry(.24, .38, 4.1, 7),
+              new THREE.MeshStandardMaterial({ color: 0x75452f, roughness: .95 })
+            );
+            trunk.position.y = 2.05;
+            trunk.rotation.z = -.08;
+            trunk.castShadow = true;
+            palm.add(trunk);
+            const frondMat = new THREE.MeshStandardMaterial({ color: 0x729344, roughness: .85, flatShading: true });
+            for (let leaf = 0; leaf < 7; leaf++) {
+              const angle = leaf * Math.PI * 2 / 7;
+              const frond = new THREE.Mesh(new THREE.ConeGeometry(.22, 2.2, 5), frondMat);
+              frond.position.set(Math.cos(angle) * .78, 4.15 - Math.abs(Math.sin(angle)) * .2, Math.sin(angle) * .7);
+              frond.rotation.z = Math.cos(angle) * 1.05;
+              frond.rotation.x = Math.sin(angle) * .75;
+              frond.castShadow = true;
+              palm.add(frond);
+            }
+            world.add(palm);
+          }
+          for (let i = 0; i < 7; i++) {
             const cactus = new THREE.Group();
             cactus.position.set(-34 + i * 11, 0, -4.4 - (i % 2) * 2);
             box(cactus, [.3, 1.55, .28], 0x58a968, [0, .78, 0]);
             box(cactus, [.75, .24, .25], 0x58a968, [.2, .93, 0]);
             box(cactus, [.24, .78, .25], 0x58a968, [.45, 1.37, 0]);
             world.add(cactus);
+          }
+          for (let i = 0; i < 16; i++) {
+            const sprout = new THREE.Group();
+            const green = new THREE.MeshStandardMaterial({ color: i % 3 ? 0x547b3f : 0x78964b, roughness: .88 });
+            const leaves = new THREE.Mesh(new THREE.ConeGeometry(.12, .42, 4), green);
+            leaves.position.y = .2;
+            leaves.rotation.z = -.48;
+            const second = leaves.clone();
+            second.rotation.z = .48;
+            second.rotation.y = Math.PI;
+            sprout.add(leaves, second);
+            sprout.position.set(-39 + ((i * 17) % 76), .05, -2 - (i % 4) * 2.4);
+            world.add(sprout);
           }
         } else if (id === "space") {
           for (let i = 0; i < 18; i++) {
@@ -638,6 +840,20 @@
             );
             planet.position.set(x, y, z);
             world.add(planet);
+          }
+          for (let i = 0; i < 12; i++) {
+            const spire = new THREE.Mesh(
+              new THREE.ConeGeometry(1.1 + (i % 3) * .45, 5 + (i % 4) * 2.4, 5, 1),
+              new THREE.MeshStandardMaterial({
+                color: i % 2 ? 0x332d4b : 0x503347,
+                roughness: .93, flatShading: true, emissive: 0x100c21, emissiveIntensity: .2
+              })
+            );
+            spire.scale.x = 1.7;
+            spire.position.set(-42 + i * 7.5, 2.2 + (i % 4) * .6, -7 - (i % 3) * 2.1);
+            spire.rotation.z = (i % 2 ? 1 : -1) * .08;
+            spire.castShadow = true;
+            world.add(spire);
           }
         }
       }
@@ -768,15 +984,151 @@
         shardLayer.add(shard);
       }
 
+      function ensureAudio() {
+        if (!audioContext) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) audioContext = new AudioContextClass();
+        }
+        if (audioContext && audioContext.state === "suspended") audioContext.resume();
+      }
+
+      function playSound(kind) {
+        if (muted) return;
+        ensureAudio();
+        if (!audioContext) return;
+        const now = audioContext.currentTime;
+        const notes = {
+          jump: [440, 660], double: [520, 820, 1040], shard: [880, 1175, 1480],
+          power: [392, 587, 880], crash: [240, 150, 75]
+        }[kind];
+        notes.forEach((frequency, index) => {
+          const oscillator = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          oscillator.type = kind === "crash" ? "sawtooth" : index === 0 ? "square" : "triangle";
+          oscillator.frequency.setValueAtTime(frequency, now + index * .055);
+          if (kind === "crash") oscillator.frequency.exponentialRampToValueAtTime(Math.max(45, frequency * .48), now + .19);
+          gain.gain.setValueAtTime(.0001, now + index * .055);
+          gain.gain.exponentialRampToValueAtTime(kind === "crash" ? .13 : .07, now + index * .055 + .012);
+          gain.gain.exponentialRampToValueAtTime(.0001, now + index * .055 + (kind === "crash" ? .24 : .13));
+          oscillator.connect(gain);
+          gain.connect(audioContext.destination);
+          oscillator.start(now + index * .055);
+          oscillator.stop(now + index * .055 + (kind === "crash" ? .25 : .15));
+        });
+      }
+
+      function updatePowerStatus() {
+        const active = [];
+        if (magnetTime > 0) active.push("MAG " + Math.ceil(magnetTime) + "s");
+        if (shieldReady) active.push("SHIELD");
+        powerDisplay.textContent = active.join(" · ") || "—";
+        shieldDome.visible = shieldReady;
+      }
+
+      function applySkin(id) {
+        const skin = skins[id] || skins.rex;
+        selectedSkin = skins[id] ? id : "rex";
+        rexMaterial.color.setHex(skin.color);
+        rexMaterial.emissive.setHex(skin.emissive);
+        rexPlate.color.setHex(skin.plate);
+        localStorage.setItem("cyberRexSkin", selectedSkin);
+      }
+
+      function updateShop() {
+        const isOwned = ownedSkins.includes(characterSelect.value);
+        characterAction.textContent = characterSelect.value === selectedSkin ? "EQUIPPED" : isOwned ? "EQUIP" : "BUY · 25";
+      }
+
+      function saveShardTotal() {
+        coinsDisplay.textContent = String(shards);
+        localStorage.setItem("cyberRexShards", String(shards));
+      }
+
+      function spawnPowerup() {
+        const kind = Math.random() < .5 ? "magnet" : "shield";
+        const group = new THREE.Group();
+        const color = kind === "magnet" ? 0x54f3ff : 0x8cffe0;
+        const glow = new THREE.MeshStandardMaterial({
+          color, emissive: color, emissiveIntensity: 1.8, metalness: .4, roughness: .2
+        });
+        const core = new THREE.Mesh(new THREE.OctahedronGeometry(.42, 1), glow);
+        group.add(core);
+        group.add(new THREE.Mesh(
+          new THREE.TorusGeometry(.68, .035, 7, 24),
+          new THREE.MeshBasicMaterial({ color })
+        ));
+        if (kind === "magnet") {
+          for (const side of [-1, 1]) {
+            const pole = new THREE.Mesh(new THREE.BoxGeometry(.2, .48, .2), glow);
+            pole.position.set(side * .32, -.28, 0);
+            group.add(pole);
+          }
+        } else {
+          const dome = new THREE.Mesh(
+            new THREE.SphereGeometry(.55, 12, 9),
+            new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .24, wireframe: true })
+          );
+          group.add(dome);
+        }
+        group.position.set(14, 1.55, (Math.random() - .5) * 1.6);
+        group.userData.kind = kind;
+        powerupLayer.add(group);
+      }
+
+      function collectShard(shard) {
+        const now = elapsed;
+        comboChain = now - lastShardTime <= 2.8 ? comboChain + 1 : 1;
+        lastShardTime = now;
+        combo = comboChain >= 7 ? 4 : comboChain >= 4 ? 3 : comboChain >= 2 ? 2 : 1;
+        comboDisplay.textContent = "x" + combo;
+        runShardCount++;
+        shards += combo;
+        bonusScore += combo * 5;
+        coinsDisplay.textContent = String(shards);
+        localStorage.setItem("cyberRexShards", String(shards));
+        playSound("shard");
+        updateMissions();
+        disposeAndRemove(shardLayer, shard);
+      }
+
+      function updateMissions() {
+        const progress = [
+          [runShardCount, 10, "Collect 10 shards in 1 run"],
+          [runDoubleJumps, 15, "Double jump 15 times"],
+          [score, 400, "Score 400 points"]
+        ];
+        progress.forEach(([value, target, label], index) => {
+          const card = document.getElementById(["mission-shards", "mission-double", "mission-score"][index]);
+          const complete = value >= target;
+          card.querySelector("span").textContent = complete
+            ? label + " · COMPLETE"
+            : label + " · " + Math.min(value, target) + " / " + target;
+          if (complete && !missionClaims[index]) {
+            missionClaims[index] = true;
+            shards += 10;
+            coinsDisplay.textContent = String(shards);
+            localStorage.setItem("cyberRexShards", String(shards));
+            card.querySelector("span").textContent = label + " · COMPLETE · +10";
+          }
+          card.classList.toggle("complete", missionClaims[index]);
+        });
+      }
+
       function updateJumps() {
         jumpsDisplay.textContent = (2 - jumpCount) + " / 2";
       }
 
       function jump() {
         if (!running || jumpCount >= 2) return;
+        const doubleJump = jumpCount === 1;
         velocityY = jumpCount === 0 ? 9.5 : 8.7;
         jumpCount++;
+        if (doubleJump) {
+          runDoubleJumps++;
+          updateMissions();
+        }
         updateJumps();
+        playSound(doubleJump ? "double" : "jump");
         rexParts.rotation.z = .12;
         spawnDust(5);
       }
@@ -796,13 +1148,26 @@
       }
 
       function startGame() {
+        ensureAudio();
         running = true;
         score = 0;
+        bonusScore = 0;
         elapsed = 0;
         spawnClock = .8;
         shardClock = 1.5;
+        powerupClock = 7 + Math.random() * 3;
         jumpCount = 0;
         velocityY = 0;
+        combo = 1;
+        comboChain = 0;
+        lastShardTime = -10;
+        comboDisplay.textContent = "x1";
+        runShardCount = 0;
+        runDoubleJumps = 0;
+        missionClaims = [false, false, false];
+        magnetTime = 0;
+        shieldReady = false;
+        updatePowerStatus();
         rex.position.y = 0;
         rexParts.rotation.set(0, 0, 0);
         rexTail.rotation.set(0, 0, 0);
@@ -811,9 +1176,11 @@
         cameraShake = 0;
         clearGroup(obstacleLayer);
         clearGroup(shardLayer);
+        clearGroup(powerupLayer);
         clearGroup(dustLayer);
         scoreDisplay.textContent = "00000";
         updateJumps();
+        updateMissions();
         overlay.hidden = true;
         canvas.focus({ preventScroll: true });
       }
@@ -822,6 +1189,7 @@
         if (!running) return;
         running = false;
         cameraShake = .48;
+        playSound("crash");
         menuKicker.textContent = "RUN COMPLETE // " + maps[selectedMap].name.toUpperCase();
         menuTitle.innerHTML = "RUN<br>ENDED";
         menuDescription.textContent = "Score " + score.toLocaleString() + " · Best " + best.toLocaleString() + ". Ready for another run?";
@@ -833,8 +1201,9 @@
         const dt = Math.min(delta, .04);
         if (running) {
           elapsed += dt;
-          score = Math.floor(elapsed * 12);
+          score = Math.floor(elapsed * 12) + bonusScore;
           scoreDisplay.textContent = String(score).padStart(5, "0");
+          updateMissions();
           if (score > best) {
             best = score;
             bestDisplay.textContent = String(best).padStart(5, "0");
@@ -852,7 +1221,7 @@
             if (wasAirborne) spawnDust(9);
           }
 
-          const speed = 8.7 + Math.min(elapsed * .09, 5);
+          const speed = (8.7 + Math.min(elapsed * .09, 5)) * (Number(speedSlider.value) / 100);
           rexStep += dt * (rex.position.y > .05 ? 3 : 12);
           legs[0].rotation.z = rex.position.y > .05 ? -.45 : Math.sin(rexStep) * .47;
           legs[1].rotation.z = rex.position.y > .05 ? .35 : Math.sin(rexStep + Math.PI) * .47;
@@ -879,6 +1248,15 @@
             spawnShard();
             shardClock = 2.2 + Math.random() * 1.2;
           }
+          powerupClock -= dt;
+          if (powerupClock <= 0) {
+            spawnPowerup();
+            powerupClock = 11 + Math.random() * 7;
+          }
+          if (magnetTime > 0) {
+            magnetTime = Math.max(0, magnetTime - dt);
+            updatePowerStatus();
+          }
 
           obstacleLayer.children.slice().forEach((obstacle) => {
             obstacle.position.x -= speed * dt;
@@ -894,28 +1272,51 @@
               ? rex.position.y > .35 && rex.position.y < 2.7
               : rex.position.y < obstacle.userData.height - .3;
             if (obstacle.position.x < rex.position.x + 1.2 && obstacle.position.x > rex.position.x - 1.05 &&
-                collidesWithPtero) {
-              endGame();
+                collidesWithPtero && !noclipToggle.checked) {
+              if (shieldReady) {
+                shieldReady = false;
+                updatePowerStatus();
+                cameraShake = .16;
+                spawnDust(12);
+                disposeAndRemove(obstacleLayer, obstacle);
+              } else {
+                endGame();
+              }
             }
             if (obstacle.position.x < -18) disposeAndRemove(obstacleLayer, obstacle);
           });
 
           shardLayer.children.slice().forEach((shard) => {
             shard.position.x -= speed * dt;
+            if (magnetTime > 0 && Math.abs(shard.position.x - rex.position.x) < 8) {
+              shard.position.lerp(new THREE.Vector3(rex.position.x + .25, rex.position.y + 1.45, 0), Math.min(1, dt * 2.8));
+            }
             shard.rotation.y += dt * 2.6;
             shard.rotation.x += dt * 1.2;
             if (!shard.userData.collected &&
-                Math.abs(shard.position.x - rex.position.x) < .85 &&
-                Math.abs(shard.position.y - (rex.position.y + 1.35)) < 1.1) {
+                Math.abs(shard.position.x - rex.position.x) < (magnetTime > 0 ? 1.15 : .85) &&
+                Math.abs(shard.position.y - (rex.position.y + 1.35)) < (magnetTime > 0 ? 1.45 : 1.1)) {
               shard.userData.collected = true;
-              shards++;
-              coinsDisplay.textContent = String(shards);
-              localStorage.setItem("cyberRexShards", String(shards));
-              disposeAndRemove(shardLayer, shard);
+              collectShard(shard);
             }
             if (shard.position.x < -18) disposeAndRemove(shardLayer, shard);
           });
 
+          powerupLayer.children.slice().forEach((powerup) => {
+            powerup.position.x -= speed * dt;
+            powerup.rotation.y += dt * 2.3;
+            powerup.position.y += Math.sin(elapsed * 4 + powerup.position.x) * dt * .16;
+            if (Math.abs(powerup.position.x - rex.position.x) < 1 &&
+                Math.abs(powerup.position.y - (rex.position.y + 1.4)) < 1.15) {
+              if (powerup.userData.kind === "magnet") magnetTime = 8;
+              else shieldReady = true;
+              updatePowerStatus();
+              playSound("power");
+              disposeAndRemove(powerupLayer, powerup);
+            } else if (powerup.position.x < -18) {
+              disposeAndRemove(powerupLayer, powerup);
+            }
+          });
           rails.forEach((dash) => {
             dash.position.x -= speed * dt;
             if (dash.position.x < -17) dash.position.x += 86;
@@ -963,6 +1364,37 @@
       mapSelect.addEventListener("change", (event) => setMap(event.target.value));
       document.querySelectorAll(".map-card").forEach((button) => {
         button.addEventListener("click", () => setMap(button.dataset.map));
+      });
+      soundToggle.setAttribute("aria-pressed", String(muted));
+      soundToggle.textContent = muted ? "♫ SOUND OFF" : "♫ SOUND ON";
+      soundToggle.addEventListener("click", () => {
+        muted = !muted;
+        localStorage.setItem("cyberRexMuted", String(muted));
+        soundToggle.setAttribute("aria-pressed", String(muted));
+        soundToggle.textContent = muted ? "♫ SOUND OFF" : "♫ SOUND ON";
+        if (!muted) ensureAudio();
+      });
+      characterSelect.value = skins[selectedSkin] && ownedSkins.includes(selectedSkin) ? selectedSkin : "rex";
+      applySkin(characterSelect.value);
+      updateShop();
+      characterSelect.addEventListener("change", updateShop);
+      characterAction.addEventListener("click", () => {
+        const id = characterSelect.value;
+        if (!ownedSkins.includes(id)) {
+          if (shards < 25) {
+            characterAction.textContent = "NEED 25 SHARDS";
+            return;
+          }
+          shards -= 25;
+          ownedSkins.push(id);
+          localStorage.setItem("cyberRexOwnedSkins", JSON.stringify(ownedSkins));
+          saveShardTotal();
+        }
+        applySkin(id);
+        updateShop();
+      });
+      speedSlider.addEventListener("input", () => {
+        speedValue.textContent = speedSlider.value + "%";
       });
       playButton.addEventListener("click", startGame);
       canvas.addEventListener("pointerdown", (event) => {
