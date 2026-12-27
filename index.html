@@ -310,16 +310,16 @@
   <main class="shell">
     <header class="topline">
       <div>
-        <div class="brand-kicker">Neon survival run // 3D arcade</div>
+        <div class="brand-kicker">Voxel road run // 3D arcade</div>
         <h1>CYBER REX <span style="color:var(--accent)">3D</span></h1>
       </div>
       <label class="map-picker" for="map-select">
         <span>World</span>
         <select id="map-select" aria-label="Choose a world">
           <option value="cyber">Cyber City</option>
-          <option value="volcano">Volcano</option>
-          <option value="desert">Desert</option>
-          <option value="space">Space</option>
+          <option value="volcano">Volcano Canyon</option>
+          <option value="desert">Desert Oasis</option>
+          <option value="space">Space Station</option>
         </select>
       </label>
     </header>
@@ -337,9 +337,10 @@
     <section class="arcade-controls" aria-label="Arcade options">
       <label for="character-select">Character
         <select id="character-select" aria-label="Choose a character skin">
-          <option value="rex">Cyber Rex</option>
-          <option value="plasma">Plasma Rex · 25 shards</option>
-          <option value="ember">Ember Rex · 25 shards</option>
+          <option value="rex">Green Rex</option>
+          <option value="golden">Golden Rex · 25 shards</option>
+          <option value="plasma">Neon Bot · 25 shards</option>
+          <option value="ember">Shadow Dragon · 25 shards</option>
         </select>
       </label>
       <button class="control-button" id="character-action" type="button">EQUIP</button>
@@ -355,13 +356,13 @@
         <div class="menu-card">
           <div class="eyebrow" id="menu-kicker">RUNNER SYSTEM // ONLINE</div>
           <h2 id="menu-title">CYBER<br>REX 3D</h2>
-          <p id="menu-description">Dash through the neon frontier. Time your jumps, snag energy shards, and keep moving.</p>
+          <p id="menu-description">Run the voxel roadways, leap over obstacles, collect shards, and explore every world.</p>
           <div class="map-title">SELECT YOUR WORLD</div>
           <div class="map-cards" role="group" aria-label="Select a world">
-            <button class="map-card" type="button" data-map="cyber" aria-pressed="true"><span class="map-icon">▦</span>Cyber City</button>
-            <button class="map-card" type="button" data-map="volcano" aria-pressed="false"><span class="map-icon">▲</span>Volcano</button>
-            <button class="map-card" type="button" data-map="desert" aria-pressed="false"><span class="map-icon">◒</span>Desert</button>
-            <button class="map-card" type="button" data-map="space" aria-pressed="false"><span class="map-icon">✦</span>Space</button>
+            <button class="map-card" type="button" data-map="cyber" aria-pressed="false"><span class="map-icon">▦</span>Cyber City</button>
+            <button class="map-card" type="button" data-map="volcano" aria-pressed="false"><span class="map-icon">▲</span>Volcano Canyon</button>
+            <button class="map-card" type="button" data-map="desert" aria-pressed="true"><span class="map-icon">◒</span>Desert Oasis</button>
+            <button class="map-card" type="button" data-map="space" aria-pressed="false"><span class="map-icon">✦</span>Space Station</button>
           </div>
           <button class="play-button" id="play-button" type="button">PLAY</button>
           <p class="controls">SPACEBAR OR CLICK TO JUMP · DOUBLE JUMP ENABLED</p>
@@ -416,33 +417,38 @@
 
       const maps = {
         cyber: {
-          name: "Cyber City", sky: 0x111332, fog: 0x111332, ground: 0x11152b,
+          name: "Cyber City", sky: 0x829cbd, fog: 0x90a7c8, ground: 0x303b55,
           grid: 0x32e5e3, accent: "#61f5e8", accentRgb: "97, 245, 232",
-          mountain: 0x24275a, far: 0x1b2044, building: 0x22284b, glow: 0xff4d9d
+          mountain: 0x7d91a4, far: 0x9caeb3, building: 0x35445c, glow: 0xff4d9d,
+          road: 0x596275, edge: 0x303b55, water: 0x37b9dc
         },
         volcano: {
-          name: "Volcano", sky: 0x321613, fog: 0x321613, ground: 0x291613,
+          name: "Volcano Canyon", sky: 0x71372f, fog: 0xb96855, ground: 0x26272b,
           grid: 0xff783e, accent: "#ff8755", accentRgb: "255, 135, 85",
-          mountain: 0x64251e, far: 0x421a1b, building: 0x57251e, glow: 0xffcc56
+          mountain: 0x64251e, far: 0x421a1b, building: 0x57251e, glow: 0xffcc56,
+          road: 0x35383c, edge: 0x24262a, water: 0xff5d1f
         },
         desert: {
-          name: "Desert", sky: 0x9bc9e4, fog: 0xd5b99c, ground: 0xc99b70,
-          grid: 0xe7bd8c, accent: "#ffc66b", accentRgb: "255, 198, 107",
-          mountain: 0x9c5e43, far: 0xc17c59, building: 0x774265, glow: 0xffc66b
+          name: "Desert Oasis", sky: 0xf6c776, fog: 0xf0c78a, ground: 0xc6884e,
+          grid: 0xf0d08d, accent: "#ffc66b", accentRgb: "255, 198, 107",
+          mountain: 0xc07d4f, far: 0xd9a66c, building: 0x774265, glow: 0xffc66b,
+          road: 0xe5bc79, edge: 0xb87b49, water: 0x20bce4
         },
         space: {
-          name: "Space", sky: 0x090d27, fog: 0x090d27, ground: 0x10172e,
+          name: "Space Station", sky: 0x171c47, fog: 0x2d3267, ground: 0x222a45,
           grid: 0xb87aff, accent: "#bd8aff", accentRgb: "189, 138, 255",
-          mountain: 0x252447, far: 0x181b3b, building: 0x252447, glow: 0x51d9ff
+          mountain: 0x252447, far: 0x181b3b, building: 0x252447, glow: 0x51d9ff,
+          road: 0xa2a9b5, edge: 0x6d7284, water: 0x7258dd
         }
       };
 
-      let selectedMap = "cyber";
+      let selectedMap = "desert";
       let running = false;
       let score = 0;
       let best = Number(localStorage.getItem("cyberRexBest")) || 0;
       let shards = Number(localStorage.getItem("cyberRexShards")) || 0;
       let elapsed = 0;
+      let worldTime = 0;
       let spawnClock = 1.2;
       let shardClock = 2.2;
       let jumpCount = 0;
@@ -473,9 +479,10 @@
       }
 
       const skins = {
-        rex: { color: 0xffb52e, emissive: 0x392000, plate: 0x527b3f },
-        plasma: { color: 0x55dff2, emissive: 0x064854, plate: 0x197e96 },
-        ember: { color: 0xf06b42, emissive: 0x4b1409, plate: 0x763c39 }
+        rex: { color: 0x2ecc71, emissive: 0x063b1c, plate: 0x168a4b },
+        golden: { color: 0xffc928, emissive: 0x553600, plate: 0xd89512 },
+        plasma: { color: 0x26d9e8, emissive: 0x063f55, plate: 0x257fbd },
+        ember: { color: 0x353544, emissive: 0x11111d, plate: 0x7c426f }
       };
 
       bestDisplay.textContent = String(best).padStart(5, "0");
@@ -491,12 +498,12 @@
 
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(44, 1, 0.1, 180);
-      camera.position.set(-14, 7.5, 11);
-      camera.lookAt(1, 1.3, 0);
-      scene.add(new THREE.HemisphereLight(0xc8e5ff, 0x171326, .52));
+      camera.position.set(-10, 9, 12);
+      camera.lookAt(2.6, 1.2, 0);
+      scene.add(new THREE.HemisphereLight(0xfff1d0, 0x7e654c, .35));
 
-      const keyLight = new THREE.DirectionalLight(0xffffff, 1.05);
-      keyLight.position.set(-8, 15, 11);
+      const keyLight = new THREE.DirectionalLight(0xffefcf, .7);
+      keyLight.position.set(-8, 18, 10);
       keyLight.castShadow = true;
       keyLight.shadow.mapSize.set(2048, 2048);
       keyLight.shadow.camera.left = -24;
@@ -509,8 +516,8 @@
       keyLight.shadow.normalBias = 0.025;
       scene.add(keyLight);
 
-      const fillLight = new THREE.PointLight(0x43dfe0, 7, 30);
-      fillLight.position.set(-3, 5, 2);
+      const fillLight = new THREE.PointLight(0x78d8ff, .25, 30);
+      fillLight.position.set(-3, 5, -4);
       scene.add(fillLight);
 
       const world = new THREE.Group();
@@ -527,31 +534,19 @@
       ground.receiveShadow = true;
       scene.add(ground);
 
-      const grid = new THREE.GridHelper(100, 100, maps.cyber.grid, maps.cyber.grid);
-      grid.position.set(0, .015, -2);
-      grid.material.transparent = true;
-      grid.material.opacity = .34;
-      scene.add(grid);
-
       const track = new THREE.Group();
-      scene.add(track);
+      const terrain = new THREE.Group();
+      scene.add(terrain, track);
       const railMaterial = new THREE.MeshStandardMaterial({
-        color: maps.cyber.grid, emissive: maps.cyber.grid, emissiveIntensity: 1.8,
-        metalness: .5, roughness: .3
+        color: maps.desert.edge, roughness: .86, metalness: 0
       });
       const rails = [];
-      for (const z of [-5.3, 5.3]) {
-        const rail = new THREE.Mesh(new THREE.BoxGeometry(150, .09, .12), railMaterial);
-        rail.position.set(0, .08, z);
-        rail.receiveShadow = true;
-        track.add(rail);
-      }
       for (let i = 0; i < 20; i++) {
         const dash = new THREE.Mesh(
-          new THREE.BoxGeometry(1.4, .035, .12),
-          new THREE.MeshBasicMaterial({ color: maps.cyber.grid, transparent: true, opacity: .7 })
+          new THREE.BoxGeometry(1.4, .035, .18),
+          new THREE.MeshStandardMaterial({ color: maps.desert.grid, roughness: .8 })
         );
-        dash.position.set(-15 + i * 4.3, .035, 0);
+        dash.position.set(-15 + i * 4.3, .075, 0);
         track.add(dash);
         rails.push(dash);
       }
@@ -578,41 +573,11 @@
       scene.add(rex);
       const rexParts = new THREE.Group();
       rex.add(rexParts);
-      const rexMaterial = new THREE.MeshStandardMaterial({
-        color: skins.rex.color, emissive: skins.rex.emissive, emissiveIntensity: .08,
-        roughness: .55, metalness: .02
-      });
-      const rexDark = new THREE.MeshStandardMaterial({ color: 0xffdca0, roughness: .82 });
-      const rexEye = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .3 });
-      const rexPupil = new THREE.MeshStandardMaterial({ color: 0x10121b, roughness: .2 });
-      const rexPlate = new THREE.MeshStandardMaterial({ color: skins.rex.plate, roughness: .68 });
-      const rexMouth = new THREE.MeshStandardMaterial({ color: 0x722b36, roughness: .85 });
-      const rexTail = new THREE.Group();
-      rexTail.position.set(-.83, 1.18, 0);
-      rexParts.add(rexTail);
-      const tailBase = new THREE.Mesh(new THREE.CylinderGeometry(.12, .31, .96, 12), rexMaterial);
-      tailBase.rotation.z = Math.PI / 2;
-      tailBase.position.x = -.35;
-      tailBase.castShadow = true;
-      rexTail.add(tailBase);
-      const tailTip = new THREE.Group();
-      tailTip.position.x = -.72;
-      rexTail.add(tailTip);
-      const tailEnd = new THREE.Mesh(new THREE.ConeGeometry(.24, .86, 12), rexMaterial);
-      tailEnd.rotation.z = Math.PI / 2;
-      tailEnd.position.x = -.34;
-      tailEnd.castShadow = true;
-      tailTip.add(tailEnd);
-
-      function rexShape(geometry, position, material, scale) {
-        const mesh = new THREE.Mesh(geometry, material);
-        mesh.position.set(position[0], position[1], position[2]);
-        if (scale) mesh.scale.set(scale[0], scale[1], scale[2]);
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-        rexParts.add(mesh);
-        return mesh;
-      }
+      const rexMaterial = new THREE.MeshLambertMaterial({ color: skins.rex.color });
+      const rexEye = new THREE.MeshLambertMaterial({ color: 0x11151d });
+      const rexGlint = new THREE.MeshLambertMaterial({ color: 0xffffff });
+      const rexPlate = new THREE.MeshLambertMaterial({ color: skins.rex.plate });
+      const rexMouth = new THREE.MeshLambertMaterial({ color: 0x743c35 });
 
       function rexBlock(size, position, material) {
         const mesh = new THREE.Mesh(new THREE.BoxGeometry(size[0], size[1], size[2]), material);
@@ -623,51 +588,51 @@
         return mesh;
       }
 
-      rexShape(new THREE.SphereGeometry(1, 18, 14), [0, 1.18, 0], rexMaterial, [.82, .72, .62]);
-      rexShape(new THREE.SphereGeometry(.73, 18, 14), [.65, 1.78, 0], rexMaterial, [.7, .78, .62]);
-      rexShape(new THREE.SphereGeometry(.58, 18, 12), [1.13, 1.68, 0], rexMaterial, [.78, .43, .58]);
-      rexShape(new THREE.SphereGeometry(.62, 16, 12), [.05, 1.06, 0], rexDark, [.59, .66, .52]);
-      rexShape(new THREE.SphereGeometry(.45, 14, 10), [1.09, 1.38, 0], rexMouth, [.7, .16, .44]);
-
+      rexBlock([1.5, 1.08, 1.12], [0, 1.12, 0], rexMaterial);
+      rexBlock([.94, .88, .98], [.72, 1.84, 0], rexMaterial);
+      rexBlock([.82, .38, 1.02], [1.32, 1.52, 0], rexMaterial);
+      rexBlock([.78, .12, .94], [1.3, 1.3, 0], rexMouth);
+      rexBlock([.42, .24, .91], [1.26, 1.68, 0], rexPlate);
       for (const side of [-1, 1]) {
-        rexShape(new THREE.SphereGeometry(.22, 12, 10), [.76, 2.13, side * .43], rexEye, [1, 1.1, .72]);
-        rexShape(new THREE.SphereGeometry(.105, 10, 8), [.83, 2.12, side * .55], rexPupil, [1, 1, .75]);
-        rexShape(new THREE.SphereGeometry(.045, 8, 6), [.86, 2.18, side * .59], rexEye, [.8, .8, .6]);
+        rexBlock([.15, .2, .08], [.79, 2.02, side * .53], rexEye);
+        rexBlock([.045, .055, .025], [.81, 2.08, side * .58], rexGlint);
+        rexBlock([.14, .3, .17], [.5, 1.34, side * .65], rexMaterial);
+        rexBlock([.2, .22, .2], [-.65, 1.72, side * .52], rexPlate);
+        rexBlock([.2, .2, .2], [-.28, 1.8, side * .53], rexPlate);
+        rexBlock([.17, .18, .18], [.1, 1.76, side * .53], rexPlate);
       }
-      for (let i = 0; i < 7; i++) {
-        const tooth = new THREE.Mesh(new THREE.ConeGeometry(.075, .19, 7), rexEye);
-        tooth.position.set(.82 + i * .12, 1.42, i % 2 ? .34 : -.34);
-        tooth.rotation.z = Math.PI;
-        tooth.castShadow = true;
-        rexParts.add(tooth);
-      }
-      for (let i = 0; i < 6; i++) {
-        const plate = new THREE.Mesh(new THREE.ConeGeometry(.19 - i * .012, .35 - i * .025, 7), rexPlate);
-        plate.position.set(-.7 + i * .34, 1.91 - Math.abs(i - 3) * .1, 0);
-        plate.rotation.z = -.18;
-        plate.castShadow = true;
-        rexParts.add(plate);
-      }
+
+      const rexTail = new THREE.Group();
+      rexTail.position.set(-.72, 1.35, 0);
+      rexParts.add(rexTail);
+      [
+        [[.7, .56, .74], [-.3, 0, 0]],
+        [[.62, .42, .58], [-.84, -.06, 0]],
+        [[.58, .3, .4], [-1.34, -.14, 0]],
+        [[.62, .2, .24], [-1.84, -.22, 0]]
+      ].forEach(([size, position], index) => {
+        const tailPiece = new THREE.Mesh(new THREE.BoxGeometry(size[0], size[1], size[2]), index < 2 ? rexMaterial : rexPlate);
+        tailPiece.position.set(position[0], position[1], position[2]);
+        tailPiece.castShadow = true;
+        tailPiece.receiveShadow = true;
+        rexTail.add(tailPiece);
+      });
 
       const legs = [];
       for (const z of [-.24, .24]) {
         const leg = new THREE.Group();
-        leg.position.set(-.12, .78, z);
+        leg.position.set(-.12, .56, z);
         rexParts.add(leg);
-        const thigh = new THREE.Mesh(new THREE.SphereGeometry(.34, 12, 10), rexMaterial);
-        thigh.scale.set(.9, 1.05, .9);
+        const thigh = new THREE.Mesh(new THREE.BoxGeometry(.4, .58, .36), rexMaterial);
         thigh.position.set(0, -.12, 0);
         thigh.castShadow = true;
         leg.add(thigh);
-        const foot = new THREE.Mesh(new THREE.SphereGeometry(.32, 12, 9), rexMaterial);
-        foot.scale.set(1.35, .43, 1.05);
-        foot.position.set(.16, -.43, .01);
+        const foot = new THREE.Mesh(new THREE.BoxGeometry(.56, .2, .42), rexMaterial);
+        foot.position.set(.14, -.45, .02);
         foot.castShadow = true;
         leg.add(foot);
         legs.push(leg);
       }
-      rexShape(new THREE.SphereGeometry(.23, 12, 9), [.58, 1.35, -.52], rexMaterial, [.72, 1, .72]);
-      rexShape(new THREE.SphereGeometry(.23, 12, 9), [.58, 1.35, .52], rexMaterial, [.72, 1, .72]);
 
       const shieldDome = new THREE.Mesh(
         new THREE.SphereGeometry(1.65, 20, 16),
@@ -703,28 +668,18 @@
       }
 
       function addMountain(map, x, z, scale, color, rotation) {
-        const geometry = new THREE.ConeGeometry(1, 1, map === "desert" ? 5 : 6, 1);
-        const material = new THREE.MeshStandardMaterial({
-          color, flatShading: true, roughness: .95,
-          emissive: map === "volcano" ? 0x250700 : 0x000000,
-          emissiveIntensity: map === "volcano" ? .55 : 0
-        });
-        const mountain = new THREE.Mesh(geometry, material);
-        mountain.scale.set(scale * 1.45, scale, scale * .75);
-        mountain.position.set(x, scale * .49 - .1, z);
-        mountain.rotation.y = rotation;
-        mountain.castShadow = true;
-        world.add(mountain);
-        if (map === "volcano" && scale > 3) {
-          const lava = new THREE.Mesh(
-            new THREE.BoxGeometry(.12, scale * .52, .12),
-            new THREE.MeshBasicMaterial({ color: 0xff5426 })
-          );
-          lava.position.set(x + scale * .16, scale * .46, z + .55);
-          lava.rotation.z = -.3;
-          world.add(lava);
+        for (let tier = 0; tier < 4; tier++) {
+          const width = scale * (1.45 - tier * .25);
+          const height = scale * .24;
+          const block = box(world, [width, height, scale * .72], color,
+            [x + tier * .12, tier * height + height / 2 - .1, z + tier * .14],
+            { roughness: .96, metalness: 0, emissive: map === "volcano" ? 0x260800 : 0 });
+          block.rotation.y = rotation;
         }
       }
+
+      const tumbleweeds = [];
+      const embers = [];
 
       function setMap(id) {
         if (!maps[id]) return;
@@ -738,17 +693,45 @@
         });
 
         scene.background = new THREE.Color(palette.sky);
-        scene.fog = new THREE.Fog(palette.fog, 30, 95);
+        const fogDensity = { desert: .013, cyber: .009, volcano: .014, space: .008 };
+        scene.fog = new THREE.FogExp2(palette.fog, fogDensity[id]);
         groundMaterial.color.setHex(palette.ground);
-        grid.material.color.setHex(palette.grid);
-        grid.material.opacity = id === "desert" ? .08 : id === "space" ? .48 : .34;
-        keyLight.color.setHex(id === "desert" ? 0xffe2b9 : 0xffffff);
-        fillLight.color.setHex(id === "desert" ? 0xffbd70 : 0x43dfe0);
-        fillLight.intensity = id === "desert" ? 4 : 7;
-        railMaterial.color.setHex(palette.grid);
-        railMaterial.emissive.setHex(palette.grid);
+        keyLight.color.setHex(id === "desert" || id === "volcano" ? 0xffdfb4 : 0xffffff);
+        fillLight.color.setHex(id === "volcano" ? 0xff682f : id === "space" ? 0x9c6dff : 0x59dfff);
+        fillLight.intensity = id === "desert" ? .28 : .42;
+        railMaterial.color.setHex(palette.edge);
+        railMaterial.emissive.setHex(id === "cyber" ? palette.grid : 0x000000);
         rails.forEach((dash) => dash.material.color.setHex(palette.grid));
+        clearGroup(terrain);
         clearGroup(world);
+        tumbleweeds.length = 0;
+        embers.length = 0;
+
+        box(terrain, [170, .6, 8.5], palette.road, [0, -.28, 0], { roughness: .92, metalness: 0 });
+        for (let x = -83; x < 84; x += 4.2) {
+          for (const side of [-1, 1]) {
+            box(terrain, [4.25, .24, .62], palette.edge, [x, -.62, side * 4.45], { roughness: .98, metalness: 0 });
+            box(terrain, [3.8, .23, .42], palette.edge, [x + .16, -.86, side * 4.1], { roughness: .98, metalness: 0 });
+          }
+        }
+        box(terrain, [170, .35, 4], id === "volcano" ? 0x4c211c : 0x576b74, [0, -.31, -8], { roughness: .92, metalness: 0 });
+        const canal = box(terrain, [170, .12, 3.1], palette.water, [0, -.04, -8], {
+          roughness: .22, metalness: .12,
+          emissive: id === "desert" ? 0x063e55 : palette.water,
+          emissiveIntensity: id === "desert" ? .2 : .8
+        });
+        canal.material.transparent = id === "desert";
+        canal.material.opacity = id === "desert" ? .94 : 1;
+        for (const side of [-1, 1]) {
+          box(terrain, [170, .3, .46], palette.edge, [0, -.12, -8 + side * 1.84], { roughness: .9, metalness: 0 });
+        }
+        for (let i = 0; i < 36; i++) {
+          const ripple = box(terrain, [.9 + (i % 3) * .3, .025, .08], id === "volcano" ? 0xff9a32 : id === "space" ? 0xd79cff : id === "cyber" ? 0xb9ffff : 0x8beaff,
+            [-82 + i * 4.7, .025, -8 + (i % 5 - 2) * .48],
+            { emissive: palette.water, emissiveIntensity: .35, roughness: .3, metalness: 0 });
+          ripple.material.transparent = true;
+          ripple.material.opacity = .78;
+        }
 
         for (let i = 0; i < 15; i++) {
           const x = -44 + i * 6.3;
@@ -761,14 +744,22 @@
             const height = 1.2 + ((i * 17) % 7) * .55;
             const width = 1.1 + (i % 3) * .38;
             const building = box(world, [width, height, .85], palette.building,
-              [-39 + i * 3.3, height / 2 - .05, -8.7 - (i % 2) * 1.5], { roughness: .82 });
+              [-39 + i * 3.3, height / 2 - .05, -11.2 - (i % 2) * 1.5], { roughness: .82 });
             building.material.emissive.setHex(i % 4 === 0 ? palette.glow : palette.grid);
-            building.material.emissiveIntensity = i % 4 === 0 ? .12 : .08;
+            building.material.emissiveIntensity = i % 4 === 0 ? .22 : .08;
             for (let wy = .35; wy < height - .2; wy += .45) {
               box(world, [.09, .12, .035], palette.grid, [
                 building.position.x + (i % 2 ? .22 : -.22), wy, building.position.z + .45
               ], { emissive: palette.grid, emissiveIntensity: .8, roughness: .35 });
             }
+          }
+          for (let i = 0; i < 14; i++) {
+            const x = -37 + i * 5.7;
+            box(world, [.16, 2.4, .16], 0x8795a7, [x, 1.2, 5.7], { roughness: .62, metalness: .35 });
+            box(world, [.72, .12, .18], palette.grid, [x + .24, 2.32, 5.7],
+              { emissive: palette.grid, emissiveIntensity: 1.5, roughness: .3, metalness: .1 });
+            box(world, [.16, .18, .16], palette.glow, [x + .24, 2.2, 5.7],
+              { emissive: palette.glow, emissiveIntensity: 1.3, roughness: .25 });
           }
         } else if (id === "desert") {
           for (let i = 0; i < 7; i++) {
@@ -778,54 +769,62 @@
             rock.rotation.y = (i % 2) * .18;
             rock.rotation.z = (i % 3 - 1) * .04;
           }
-          for (let i = 0; i < 3; i++) {
-            const palm = new THREE.Group();
-            palm.position.set(-31 + i * 31, 0, -6.8 - (i % 2) * 2);
-            const trunk = new THREE.Mesh(
-              new THREE.CylinderGeometry(.24, .38, 4.1, 7),
-              new THREE.MeshStandardMaterial({ color: 0x75452f, roughness: .95 })
-            );
-            trunk.position.y = 2.05;
-            trunk.rotation.z = -.08;
-            trunk.castShadow = true;
-            palm.add(trunk);
-            const frondMat = new THREE.MeshStandardMaterial({ color: 0x729344, roughness: .85, flatShading: true });
-            for (let leaf = 0; leaf < 7; leaf++) {
-              const angle = leaf * Math.PI * 2 / 7;
-              const frond = new THREE.Mesh(new THREE.ConeGeometry(.22, 2.2, 5), frondMat);
-              frond.position.set(Math.cos(angle) * .78, 4.15 - Math.abs(Math.sin(angle)) * .2, Math.sin(angle) * .7);
-              frond.rotation.z = Math.cos(angle) * 1.05;
-              frond.rotation.x = Math.sin(angle) * .75;
-              frond.castShadow = true;
-              palm.add(frond);
-            }
-            world.add(palm);
-          }
           for (let i = 0; i < 7; i++) {
             const cactus = new THREE.Group();
-            cactus.position.set(-34 + i * 11, 0, -4.4 - (i % 2) * 2);
+            cactus.position.set(-34 + i * 11, 0, 5.8 + (i % 2) * .5);
             box(cactus, [.3, 1.55, .28], 0x58a968, [0, .78, 0]);
             box(cactus, [.75, .24, .25], 0x58a968, [.2, .93, 0]);
             box(cactus, [.24, .78, .25], 0x58a968, [.45, 1.37, 0]);
+            box(cactus, [.24, .16, .16], 0xff70a6, [-.04, 1.62, .05]);
+            box(cactus, [.13, .26, .13], 0xffb3c9, [-.04, 1.62, .05]);
             world.add(cactus);
           }
-          for (let i = 0; i < 16; i++) {
-            const sprout = new THREE.Group();
-            const green = new THREE.MeshStandardMaterial({ color: i % 3 ? 0x547b3f : 0x78964b, roughness: .88 });
-            const leaves = new THREE.Mesh(new THREE.ConeGeometry(.12, .42, 4), green);
-            leaves.position.y = .2;
-            leaves.rotation.z = -.48;
-            const second = leaves.clone();
-            second.rotation.z = .48;
-            second.rotation.y = Math.PI;
-            sprout.add(leaves, second);
-            sprout.position.set(-39 + ((i * 17) % 76), .05, -2 - (i % 4) * 2.4);
-            world.add(sprout);
+          for (let i = 0; i < 8; i++) {
+            const tree = new THREE.Group();
+            tree.position.set(-38 + i * 11, 0, -13 - (i % 3) * 1.2);
+            box(tree, [.46, 2.2, .46], 0x885532, [0, 1.1, 0], { roughness: .98, metalness: 0 });
+            box(tree, [1.9, .8, 1.6], i % 2 ? 0x5c9848 : 0x77a94c, [0, 2.5, 0], { roughness: .98, metalness: 0 });
+            box(tree, [1.25, .65, 1.15], i % 2 ? 0x70aa4c : 0x88b95a, [0, 3.12, 0], { roughness: .98, metalness: 0 });
+            world.add(tree);
+          }
+          for (let i = 0; i < 7; i++) {
+            const tumbleweed = new THREE.Group();
+            const color = i % 2 ? 0xa96434 : 0xc07b40;
+            for (let spoke = 0; spoke < 6; spoke++) {
+              const branch = box(tumbleweed, [.12, .9, .12], color, [0, 0, 0], { roughness: .98, metalness: 0 });
+              branch.rotation.x = spoke * Math.PI / 6;
+              branch.rotation.z = spoke * Math.PI / 3;
+            }
+            tumbleweed.position.set(-32 + i * 10, .48, 6.5 + (i % 2) * .35);
+            tumbleweed.userData.roll = .6 + (i % 3) * .2;
+            tumbleweeds.push(tumbleweed);
+            world.add(tumbleweed);
+          }
+        } else if (id === "volcano") {
+          for (let i = 0; i < 22; i++) {
+            const x = -43 + i * 4.1;
+            const height = .7 + (i % 4) * .32;
+            const rock = box(world, [.9 + (i % 3) * .35, height, .9 + (i % 2) * .4],
+              i % 2 ? 0x35383e : 0x4c3b39,
+              [x, height / 2, i % 2 ? 5.7 : -11.5], { roughness: .98, metalness: 0 });
+            rock.rotation.y = (i % 3) * .38;
+            if (i % 3 === 0) {
+              box(world, [.18, .8, .18], 0xff6131, [x, height + .25, rock.position.z],
+                { emissive: 0xff3f18, emissiveIntensity: 1.1, roughness: .4, metalness: 0 });
+            }
+          }
+          for (let i = 0; i < 32; i++) {
+            const ember = new THREE.Mesh(new THREE.BoxGeometry(.07, .07, .07),
+              new THREE.MeshBasicMaterial({ color: i % 2 ? 0xff9a34 : 0xff4b20 }));
+            ember.position.set(-38 + (i * 13 % 76), .3 + (i * 7 % 24) * .22, i % 2 ? 5.1 : -5.7);
+            ember.userData.phase = i * .73;
+            embers.push(ember);
+            world.add(ember);
           }
         } else if (id === "space") {
           for (let i = 0; i < 18; i++) {
             const star = new THREE.Mesh(
-              new THREE.SphereGeometry(.045 + (i % 3) * .025, 6, 5),
+              new THREE.BoxGeometry(.08 + (i % 3) * .035, .08 + (i % 3) * .035, .08),
               new THREE.MeshBasicMaterial({ color: i % 3 ? 0x9ccfff : 0xffcaf2 })
             );
             star.position.set(-38 + ((i * 29) % 76), 3 + ((i * 11) % 13), -12 - (i % 4) * 3);
@@ -834,56 +833,38 @@
           for (const [x, y, z, radius, color] of [
             [-13, 9, -18, 2.2, 0x7358c8], [19, 11, -21, 3.2, 0x315e9d], [34, 5, -17, 1.5, 0x965184]
           ]) {
-            const planet = new THREE.Mesh(
-              new THREE.SphereGeometry(radius, 16, 12),
-              new THREE.MeshStandardMaterial({ color, roughness: .85, emissive: color, emissiveIntensity: .12 })
-            );
-            planet.position.set(x, y, z);
-            world.add(planet);
+            box(world, [radius * 1.5, radius, radius * 1.4], color, [x, y, z], { roughness: .95, metalness: 0 });
+            box(world, [radius * .8, radius * .55, radius * .8], color, [x + radius * .7, y + radius * .55, z + .2], { roughness: .95, metalness: 0 });
           }
-          for (let i = 0; i < 12; i++) {
-            const spire = new THREE.Mesh(
-              new THREE.ConeGeometry(1.1 + (i % 3) * .45, 5 + (i % 4) * 2.4, 5, 1),
-              new THREE.MeshStandardMaterial({
-                color: i % 2 ? 0x332d4b : 0x503347,
-                roughness: .93, flatShading: true, emissive: 0x100c21, emissiveIntensity: .2
-              })
-            );
-            spire.scale.x = 1.7;
-            spire.position.set(-42 + i * 7.5, 2.2 + (i % 4) * .6, -7 - (i % 3) * 2.1);
-            spire.rotation.z = (i % 2 ? 1 : -1) * .08;
-            spire.castShadow = true;
-            world.add(spire);
+          for (let i = 0; i < 10; i++) {
+            const x = -40 + i * 8.5;
+            box(world, [2.4, .45, 1.9], 0x777e91, [x, .1, 5.8], { roughness: .98, metalness: 0 });
+            box(world, [1.65, .25, 1.2], 0xa2a9b5, [x + .16, .43, 5.85], { roughness: .98, metalness: 0 });
+            const crystalColor = i % 2 ? 0x9b74fa : 0x73caff;
+            box(world, [.36, 1.25, .36], crystalColor, [x + .4, 1.16, -11.7],
+              { emissive: crystalColor, emissiveIntensity: .28, roughness: .45, metalness: .1 });
+            box(world, [.28, .72, .28], crystalColor, [x + .7, .9, -11.5],
+              { emissive: crystalColor, emissiveIntensity: .2, roughness: .45, metalness: .1 });
           }
         }
       }
 
       function makeCactus() {
         const group = new THREE.Group();
-        const material = new THREE.MeshStandardMaterial({ color: 0x8af28c, roughness: .7, emissive: 0x163a17, emissiveIntensity: .38 });
-        const add = (geometry, pos, rotation) => {
-          const mesh = new THREE.Mesh(geometry, material);
+        const material = new THREE.MeshLambertMaterial({ color: 0x48a955 });
+        const add = (size, pos, color) => {
+          const mesh = new THREE.Mesh(new THREE.BoxGeometry(size[0], size[1], size[2]), color || material);
           mesh.position.set(pos[0], pos[1], pos[2]);
-          if (rotation) mesh.rotation.set(rotation[0], rotation[1], rotation[2]);
           mesh.castShadow = true;
           mesh.receiveShadow = true;
           group.add(mesh);
         };
-        const stem = new THREE.CylinderGeometry(.27, .33, 1.35, 10);
-        add(stem, [0, .67, 0]);
-        add(new THREE.CylinderGeometry(.17, .2, .62, 9), [.39, .67, 0], [0, 0, Math.PI / 2]);
-        add(new THREE.CylinderGeometry(.16, .2, .78, 9), [.57, 1.13, 0]);
-        add(new THREE.CylinderGeometry(.17, .2, .52, 9), [-.37, .52, 0], [0, 0, -Math.PI / 2]);
-        add(new THREE.CylinderGeometry(.16, .2, .72, 9), [-.58, .98, 0]);
-        add(new THREE.SphereGeometry(.28, 10, 8), [0, 1.28, 0]);
-        add(new THREE.SphereGeometry(.19, 9, 7), [.57, 1.51, 0]);
-        add(new THREE.SphereGeometry(.18, 9, 7), [-.58, 1.34, 0]);
-        const glow = new THREE.Mesh(
-          new THREE.BoxGeometry(.07, .22, .5),
-          new THREE.MeshBasicMaterial({ color: maps[selectedMap].glow })
-        );
-        glow.position.set(-.02, .75, .32);
-        group.add(glow);
+        add([.38, 1.35, .36], [0, .68, 0]);
+        add([.67, .24, .3], [.2, .85, 0]);
+        add([.25, .6, .28], [.4, 1.25, 0]);
+        add([.64, .22, .3], [-.18, .52, 0]);
+        add([.24, .52, .28], [-.38, .9, 0]);
+        add([.2, .18, .14], [.42, 1.58, .04], new THREE.MeshLambertMaterial({ color: 0xff70a6 }));
         group.userData.width = 1.2;
         group.userData.height = 1.75;
         return group;
@@ -892,13 +873,11 @@
       function makeSpikes() {
         const group = new THREE.Group();
         const color = maps[selectedMap].glow;
-        const material = new THREE.MeshStandardMaterial({
-          color, emissive: color, emissiveIntensity: .62, flatShading: true, metalness: .25, roughness: .45
-        });
+        const material = new THREE.MeshLambertMaterial({ color });
         for (let i = 0; i < 5; i++) {
-          const spike = new THREE.Mesh(new THREE.ConeGeometry(i % 2 ? .28 : .36, i % 2 ? .92 : 1.3, 5), material);
-          spike.position.set((i - 2) * .43, spike.geometry.parameters.height / 2, i % 2 ? .18 : -.12);
-          spike.rotation.z = (i - 2) * -.07;
+          const height = i % 2 ? .72 : 1.02;
+          const spike = new THREE.Mesh(new THREE.BoxGeometry(.3, height, .34), material);
+          spike.position.set((i - 2) * .43, height / 2, i % 2 ? .18 : -.12);
           spike.castShadow = true;
           spike.receiveShadow = true;
           group.add(spike);
@@ -1028,9 +1007,9 @@
       function applySkin(id) {
         const skin = skins[id] || skins.rex;
         selectedSkin = skins[id] ? id : "rex";
-        rexMaterial.color.setHex(skin.color);
+        rexMaterial.color.copy(new THREE.Color(skin.color).convertSRGBToLinear());
         rexMaterial.emissive.setHex(skin.emissive);
-        rexPlate.color.setHex(skin.plate);
+        rexPlate.color.copy(new THREE.Color(skin.plate).convertSRGBToLinear());
         localStorage.setItem("cyberRexSkin", selectedSkin);
       }
 
@@ -1121,7 +1100,9 @@
       function jump() {
         if (!running || jumpCount >= 2) return;
         const doubleJump = jumpCount === 1;
-        velocityY = jumpCount === 0 ? 9.5 : 8.7;
+        velocityY = selectedMap === "space"
+          ? (jumpCount === 0 ? 7.5 : 7)
+          : (jumpCount === 0 ? 9.5 : 8.7);
         jumpCount++;
         if (doubleJump) {
           runDoubleJumps++;
@@ -1171,7 +1152,6 @@
         rex.position.y = 0;
         rexParts.rotation.set(0, 0, 0);
         rexTail.rotation.set(0, 0, 0);
-        tailTip.rotation.set(0, 0, 0);
         dustClock = 0;
         cameraShake = 0;
         clearGroup(obstacleLayer);
@@ -1199,6 +1179,7 @@
 
       function animate(delta) {
         const dt = Math.min(delta, .04);
+        worldTime += dt;
         if (running) {
           elapsed += dt;
           score = Math.floor(elapsed * 12) + bonusScore;
@@ -1211,7 +1192,7 @@
           }
 
           const wasAirborne = rex.position.y > .05;
-          velocityY -= 25 * dt;
+          velocityY -= (selectedMap === "space" ? 11 : 25) * dt;
           rex.position.y += velocityY * dt;
           if (rex.position.y <= 0) {
             rex.position.y = 0;
@@ -1227,7 +1208,6 @@
           legs[1].rotation.z = rex.position.y > .05 ? .35 : Math.sin(rexStep + Math.PI) * .47;
           rexParts.rotation.z = rex.position.y > .05 ? (velocityY > 0 ? .14 : -.1) : Math.sin(rexStep * 2) * .012;
           rexTail.rotation.z = Math.sin(rexStep * 1.7) * (rex.position.y > .05 ? .26 : .42);
-          tailTip.rotation.z = Math.sin(rexStep * 1.7 - .55) * .22;
           shadow.scale.setScalar(Math.max(.58, 1 - rex.position.y * .13));
           shadow.material.opacity = Math.max(.12, .42 - rex.position.y * .12);
           if (rex.position.y <= .05) {
@@ -1322,6 +1302,13 @@
             if (dash.position.x < -17) dash.position.x += 86;
           });
         }
+        tumbleweeds.forEach((tumbleweed) => {
+          tumbleweed.rotation.x += dt * tumbleweed.userData.roll;
+          tumbleweed.position.y = .48 + Math.abs(Math.sin(worldTime * 2 + tumbleweed.position.x)) * .08;
+        });
+        embers.forEach((ember) => {
+          ember.position.y = .4 + (Math.sin(worldTime * 2.4 + ember.userData.phase) + 1) * 1.3;
+        });
         dustLayer.children.slice().forEach((particle) => {
           particle.userData.life -= dt;
           particle.position.addScaledVector(particle.userData.velocity, dt);
@@ -1331,7 +1318,7 @@
           if (particle.userData.life <= 0) disposeAndRemove(dustLayer, particle);
         });
         const mobile = stage.clientWidth < 660;
-        const cameraGoal = new THREE.Vector3(rex.position.x - (mobile ? 9 : 8), (mobile ? 9 : 7.5) + rex.position.y * .18, mobile ? 14 : 11);
+        const cameraGoal = new THREE.Vector3(rex.position.x - 10, 9 + rex.position.y * .18, 12);
         const lookGoal = new THREE.Vector3(rex.position.x + (mobile ? 6 : 8), 1.25 + rex.position.y * .2, 0);
         const follow = 1 - Math.exp(-4.5 * dt);
         camera.position.lerp(cameraGoal, follow);
@@ -1356,7 +1343,7 @@
         renderer.setSize(width, height, false);
         camera.aspect = width / height;
         camera.fov = width < 660 ? 50 : 44;
-        camera.position.set(rex.position.x - (width < 660 ? 9 : 8), width < 660 ? 9 : 7.5, width < 660 ? 14 : 11);
+        camera.position.set(rex.position.x - 10, 9, 12);
         camera.lookAt(rex.position.x + (width < 660 ? 6 : 8), 1.25, 0);
         camera.updateProjectionMatrix();
       }
